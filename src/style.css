@@ -1,0 +1,12 @@
+:root { font-family: Georgia, 'Times New Roman', serif; color: #e2eafa; background: #071326; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { min-height: 100svh; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, #1b3355 0, #0b1c34 42%, #071326 75%); }
+header { display: flex; align-items: center; gap: 12px; padding: 28px 40px; font: 12px system-ui, sans-serif; letter-spacing: .15em; text-transform: uppercase; color: #9eb4d4; }
+.intro { text-align: center; padding: 18px 24px 0; }
+.intro > p:first-child { font: 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .22em; color: #95aaca; }
+h1 { margin: 16px 0; font-size: clamp(30px, 4vw, 54px); font-weight: normal; }
+.description { color: #a6b8d1; font-size: 17px; }
+.scene { height: min(58vh, 640px); min-height: 280px; width: 100%; }
+footer { padding: 20px; text-align: center; color: #8dA3c2; font: 11px system-ui, sans-serif; letter-spacing: .13em; }
+@media (max-width: 600px) { header { padding: 24px; } .scene { height: 50vh; } }
