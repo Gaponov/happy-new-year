@@ -1,0 +1,86 @@
+Window: "Проверка прототипа финала", App: Safari.
+0 standard window Проверка прототипа финала, ID: SafariWindow?IsSecure=false&UUID=EFFA5454-036C-45F6-AC2B-8062453FB5EB, Secondary Actions: Raise
+	1 split group
+		2 tab group
+			3 scroll area
+				4 HTML content Description: Проверка прототипа финала, URL: 127.0.0.1:5174/happy-new-year/tests/browser/finale.html
+					5 button (disabled) Проверить финал
+					6 text FAIL Запуск при 0/7 и 1/7, пропуск, возврат: сохранение и фонари: Error: Неполный wave
+					7 scroll area
+						8 HTML content 127.0.0.1:5174/happy-new-year/tests/browser/fixture.html?&t=1798036014866
+							9 container
+								10 text ЗИМНЯЯ ОТКРЫТКА
+								11 heading Оживи зимний город, Value: 1
+									12 text Оживи зимний город
+								13 container О зимнем городе
+									14 text ТАМ, ГДЕ НАЧИНАЕТСЯ ВОЛШЕБСТВО
+									15 text У каждого дома есть маленькая тайна.
+								16 container Исследование зимнего острова
+									17 container Обзор зимнего города
+										18 text Для просмотра острова нужен браузер с поддержкой WebGL.
+									19 container Управление и находки
+										20 heading Присмотритесь, Value: 2
+											21 text Присмотритесь
+										22 text У первого огонька есть выключатель. Попробуйте разбудить город.
+										23 description list
+											24 text МЫШЬ
+											25 container
+												26 text Тяните — обзор Колесо — масштаб
+											27 text КЛАВИАТУРА
+											28 container
+												29 text Tab — фокус на острове ← → — вращение ↑ ↓ — наклон + / − — масштаб
+											30 text КАСАНИЕ
+											31 container
+												32 text Один палец — обзор Два — масштаб
+										33 container Найдено секретов
+											34 text 0  из 7
+										35 text В этой версии доступен один секрет
+										36 toggle button Звук: включён, Value: on
+										37 text Демонстрация прототипа
+										38 button Показать прототип финала
+										39 text Присмотритесь к выключателю у первого огонька.
+	40 image WindowControlShadowView._shadowImageView
+	41 toolbar
+		42 container Secondary Actions: Move next, Remove from toolbar
+			43 button Description: show sidebar, Help: Show sidebar, ID: SidebarButton
+			44 menu button Description: Tab Group picker, ID: TabGroupPickerButton?TabGroup=
+		45 container BackForwardSegmentedControl
+			46 button Description: Go back, Help: Show the previous page, ID: BackButton
+			47 button (disabled) Description: Go forward, Help: Show the next page, ID: ForwardButton
+		48 button Description: 7. Video, Secondary Actions: Move previous, Move next, Remove from toolbar
+		49 container Secondary Actions: Move previous, Move next, Remove from toolbar
+			50 button Page Menu, ID: AssistantButton
+			51 button Add page to Reading List, ID: OneStepBookmarkingButton
+			52 text field (settable) Description: smart search field, Value: 127.0.0.1:5174/happy-new-year/tests/browser/finale.html, ID: WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD
+			53 button Reload this page, ID: ReloadButton
+		54 button Description: Share, ID: ShareButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+		55 button Description: New Tab, ID: NewTabButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+		56 button Description: Tab Overview, ID: TabOverviewButton, Secondary Actions: Move previous, Remove from toolbar
+	57 tab group Description: Tab bar, 4 tabs, ID: TabBar?isSeparate=false
+		58 tab Оживи зимний город, Value: off, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=false, Secondary Actions: close tab
+			59 image FaviconImageView
+			60 text Value: Оживи зимний город, ID: UnifiedTabBarButton._titleTextField
+		61 tab Проверка исследования острова, Value: off, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=false, Secondary Actions: close tab
+			62 image FaviconImageView
+			63 text Value: Проверка исследования острова, ID: UnifiedTabBarButton._titleTextField
+		64 tab Проверка восстановления, Value: off, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=false, Secondary Actions: close tab
+			65 image FaviconImageView
+			66 text Value: Проверка восстановления, ID: UnifiedTabBarButton._titleTextField
+		67 tab Проверка прототипа финала, Help: To interact with the items in this button, press Control-Option-Shift-Down Arrow., Value: on, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=true, Secondary Actions: close tab
+			68 image FaviconImageView
+			69 text Value: Проверка прототипа финала, ID: UnifiedTabBarButton._titleTextField
+	70 close button
+	71 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	72 minimise button
+73 menu bar
+	74 Safari
+	75 File
+	76 Edit
+	77 View, ID: SafariViewMenu
+	78 History
+	79 Bookmarks, ID: SafariBookmarksMenu
+	80 Develop
+	81 Window, ID: SafariWindowMenu
+	82 Help, ID: SafariHelpMenu
+
+Координатный ввод: Computer Use server error -10005: noWindowsAvailable.

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { CanvasTexture, Group, MeshStandardMaterial, PointLight, SRGBColorSpace } from 'three'
+import type { CelebrationSource } from '../model/celebration'
 import type { Point } from '../model/layout'
 const positions: Point[] = [[-0.75, 0, 2.65], [-0.5, 0, 1.65], [-1.4, 0, 0.55], [0.55, 0, 2.8]]
 function signTexture() {
@@ -13,7 +14,7 @@ function signTexture() {
   const texture = new CanvasTexture(canvas); texture.colorSpace = SRGBColorSpace
   return texture
 }
-export function AwakeningLights({ awakened, startedAt }: { awakened: boolean; startedAt: number | null }) {
+export function AwakeningLights({ awakened, startedAt, celebration }: { awakened: boolean; startedAt: number | null; celebration?: CelebrationSource }) {
   const { invalidate } = useThree()
   const bulbs = useRef<(MeshStandardMaterial | null)[]>([])
   const lights = useRef<(PointLight | null)[]>([])
@@ -40,16 +41,18 @@ export function AwakeningLights({ awakened, startedAt }: { awakened: boolean; st
     return t * t * (3 - 2 * t)
   }
   useFrame(() => {
-    const final = value(4)
+    const v = celebration?.current
+    const levelAt = (i: number) => Math.max(value(i), v?.active ? v.wave : 0) * (v?.dim ?? 1)
+    const final = levelAt(4)
     positions.forEach((_, i) => {
-      const level = value(i)
+      const level = levelAt(i)
       if (bulbs.current[i]) bulbs.current[i]!.emissiveIntensity = (i === 0 ? 0.4 : 0) + level * 2
       if (lights.current[i]) lights.current[i]!.intensity = (i === 0 ? 0.5 : 0) + level * 3
     })
     if (sign.current) sign.current.emissiveIntensity = final * 0.9
     if (lever.current) lever.current.rotation.x = 0.5 - value(0)
     if (group.current) group.current.userData.reactionComplete = !awakened || final === 1
-    if (awakened && final < 1) invalidate()
+    if (awakened && value(4) < 1) invalidate()
   })
   return <group ref={group} name="awakening-lights" userData={{ awakened, reactionComplete: startedAt === null }}>
     {positions.map((position, i) => <group position={position} key={i}>

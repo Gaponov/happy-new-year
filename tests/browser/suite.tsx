@@ -29,13 +29,33 @@ window.addEventListener('blur', () => setTimeout(showFocus, 0))
 const results = document.getElementById('results')!
 const renderResults = (text: string) => results.replaceChildren(...text.split('\n').map(line => Object.assign(document.createElement('div'), {textContent:line})))
 const report: string[] = []
-const delay = (ms = 80) => new Promise(resolve => setTimeout(resolve, ms))
+// Финал ставит часы на паузу в скрытой вкладке; таймеры стенда учитывают то же время.
+let activeTime = 0, clockStamp = performance.now(), clockVisible = !document.hidden
+function visibleNow() {
+  const now = performance.now()
+  if (clockVisible) activeTime += now - clockStamp
+  clockStamp = now
+  return activeTime
+}
+document.addEventListener('visibilitychange', () => { visibleNow(); clockVisible = !document.hidden })
+const delay = (ms = 100) => new Promise<void>(resolve => {
+  const end = visibleNow() + ms
+  const check = () => {
+    if (document.hidden) { document.addEventListener('visibilitychange', check, { once: true }); return }
+    const remaining = end - visibleNow()
+    if (remaining <= 0) { resolve(); return }
+    setTimeout(check, Math.min(remaining, 50))
+  }
+  check()
+})
+
 const assert = (condition: unknown, message: string) => { if (!condition) throw new Error(message) }
 const errors: string[] = []
 window.addEventListener('error', event => errors.push(event.message))
 window.addEventListener('unhandledrejection', event => errors.push(String(event.reason)))
 
 async function run() {
+  await delay(1)
   report.length = 0
   errors.length = 0
   const canvas = document.querySelector('canvas')!
@@ -66,7 +86,7 @@ async function run() {
     return { point: new Vector2(projected.x, projected.y), x: rect.left + (projected.x + 1) / 2 * rect.width, y: rect.top + (1 - projected.y) / 2 * rect.height }
   }
   const step = async (name: string, fn: () => void | Promise<void>) => {
-    try { await fn(); report.push(`PASS ${name}`) }
+    try { await delay(1); await fn(); report.push(`PASS ${name}`) }
     catch (error) { report.push(`FAIL ${name}: ${String(error)}`) }
     renderResults(report.join('\n'))
   }

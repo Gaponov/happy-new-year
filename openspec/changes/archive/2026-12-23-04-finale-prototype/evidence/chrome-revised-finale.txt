@@ -1,0 +1,85 @@
+Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36
+PASS Запуск при 0/7 и 1/7, пропуск, возврат: сохранение и фонари
+PASS Захват камеры: клавиши, начатый жест, повторный запуск и новый ввод
+PASS Передний, обратный и близкий ракурсы; resize и восстановление
+PASS Обратная сторона: камера приходит к цели до волны и удерживает ракурс
+PASS Нормальная длительность, фазы, остановка кадров и измерения
+PASS Пропуск в разных фазах совпадает с обычным завершением
+PASS Скрытие приостанавливает часы, возврат продолжает; настройка движения на ходу
+PASS Сокращённый вариант без пролёта камеры
+PASS Перезагрузка во время/после финала, текущий звук и отказ хранилища
+PASS Повторные циклы не накапливают ресурсы; новое нажатие после возврата
+Ошибки: нет
+ИТОГ: 10/10; FAIL 0
+Метрики:
+[
+  {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      850
+    ],
+    "canvas": {
+      "width": 720,
+      "height": 850,
+      "top": 0,
+      "left": 280
+    },
+    "dpr": 2
+  },
+  {
+    "label": "исходная сцена",
+    "rafMedian": 8.300000000000068,
+    "rafP95": 9,
+    "renderedFrames": 0,
+    "calls": 66,
+    "triangles": 2256,
+    "geometries": 66,
+    "textures": 2
+  },
+  {
+    "label": "кульминация",
+    "rafMedian": 8.299999999999272,
+    "rafP95": 9.200000000000728,
+    "renderedFrames": 90,
+    "calls": 356,
+    "triangles": 27336,
+    "geometries": 356,
+    "textures": 2
+  },
+  {
+    "label": "праздничная сцена",
+    "rafMedian": 8.300000000001091,
+    "rafP95": 9.199999999998909,
+    "renderedFrames": 0,
+    "calls": 356,
+    "triangles": 27336,
+    "geometries": 356,
+    "textures": 2
+  },
+  {
+    "label": "после 6 циклов",
+    "baseline": {
+      "calls": 66,
+      "triangles": 2256,
+      "geometries": 356,
+      "textures": 2
+    },
+    "after": {
+      "calls": 66,
+      "triangles": 2256,
+      "geometries": 356,
+      "textures": 2
+    },
+    "timing": {
+      "label": "после возврата",
+      "rafMedian": 8.300000000000182,
+      "rafP95": 9.300000000000182,
+      "renderedFrames": 0,
+      "calls": 66,
+      "triangles": 2256,
+      "geometries": 356,
+      "textures": 2
+    }
+  }
+]

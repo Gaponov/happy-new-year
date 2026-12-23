@@ -8,6 +8,14 @@ import '../../src/app/styles/index.css'
 const root=createRoot(document.getElementById('root')!)
 const options = new URLSearchParams(location.search)
 if (options.has('denied')) Object.defineProperty(window, 'localStorage', { get() { throw new Error('test: denied') } })
+if (options.has('motion')) {
+  const original = window.matchMedia.bind(window)
+  const query = new EventTarget() as MediaQueryList
+  let reduced = false
+  Object.defineProperties(query, { matches: { get: () => reduced }, media: { value: '(prefers-reduced-motion: reduce)' } })
+  window.matchMedia = value => value.includes('prefers-reduced-motion') ? query : original(value)
+  Object.assign(window, { fixtureMotion: (value: boolean) => { reduced = value; query.dispatchEvent(new Event('change')) } })
+}
 if (options.has('reduced')) {
   const original = window.matchMedia.bind(window)
   window.matchMedia = query => query.includes('prefers-reduced-motion') ? Object.defineProperty(original(query), 'matches', { value: true }) : original(query)

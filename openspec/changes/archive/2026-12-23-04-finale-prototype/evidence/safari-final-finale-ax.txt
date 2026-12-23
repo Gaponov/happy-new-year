@@ -1,0 +1,47 @@
+Window: "Проверка прототипа финала", App: Safari.
+0 standard window Проверка прототипа финала, ID: SafariWindow?IsSecure=false&UUID=9A1F9876-1483-4018-8C85-5F2BF99A6564, Secondary Actions: Raise
+	1 split group
+		2 tab group
+			3 scroll area
+				4 HTML content Description: Проверка прототипа финала, URL: 127.0.0.1:5174/happy-new-year/tests/browser/finale.html
+					5 button Проверить финал
+					6 container
+						7 text Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.2 Safari/605.1.15 PASS Запуск при 0/7 и 1/7, пропуск, возврат: сохранение и фонари PASS Захват камеры: клавиши, начатый жест, повторный запуск и новый ввод PASS Передний, обратный и близкий ракурсы; resize и восстановление PASS Обратная сторона: камера приходит к цели до волны и удерживает ракурс PASS Нормальная длительность, фазы, остановка кадров и измерения PASS Пропуск в разных фазах совпадает с обычным завершением PASS Скрытие приостанавливает часы, возврат продолжает; настройка движения на ходу PASS Сокращённый вариант без пролёта камеры PASS Перезагрузка во время/после финала, текущий звук и отказ хранилища PASS Повторные циклы не накапливают ресурсы; новое нажатие после возврата Ошибки: нет ИТОГ: 10/10; FAIL 0 Метрики: [   {     "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.2 Safari/605.1.15",     "viewport": [       1280,       850     ],     "canvas": {       "width": 720,       "height": 850,       "top": 0,       "left": 280     },     "dpr": 2   },   {     "label": "исходная сцена",     "rafMedian": 17,     "rafP95": 17,     "renderedFrames": 0,     "calls": 66,     "triangles": 2256,     "geometries": 66,     "textures": 2   },   {     "label": "кульминация",     "rafMedian": 17,     "rafP95": 17,     "renderedFrames": 45,     "calls": 356,     "triangles": 27336,     "geometries": 356,     "textures": 2   },   {     "label": "праздничная сцена",     "rafMedian": 17,     "rafP95": 18,     "renderedFrames": 0,     "calls": 356,     "triangles": 27336,     "geometries": 356,     "textures": 2   },   {     "label": "после 6 циклов",     "baseline": {       "calls": 66,       "triangles": 2256,       "geometries": 356,       "textures": 2     },     "after": {       "calls": 66,       "triangles": 2256,       "geometries": 356,       "textures": 2     },     "timing": {       "label": "после возврата",       "rafMedian": 17,       "rafP95": 17,       "renderedFrames": 0,       "calls": 66,       "triangles": 2256,       "geometries": 356,       "textures": 2     }   } ]
+				8 scroll bar (settable, float) 0
+	9 image WindowControlShadowView._shadowImageView
+	10 toolbar
+		11 container Secondary Actions: Move next, Remove from toolbar
+			12 button Description: show sidebar, Help: Show sidebar, ID: SidebarButton
+			13 menu button Description: Tab Group picker, ID: TabGroupPickerButton?TabGroup=
+		14 container BackForwardSegmentedControl
+			15 button Description: Go back, Help: Show the previous page, ID: BackButton
+			16 button (disabled) Description: Go forward, Help: Show the next page, ID: ForwardButton
+		17 button Description: 7. Video, Secondary Actions: Move previous, Move next, Remove from toolbar
+		18 container Secondary Actions: Move previous, Move next, Remove from toolbar
+			19 button Page Menu, ID: AssistantButton
+			20 button Add page to Reading List, ID: OneStepBookmarkingButton
+			21 text field (settable) Description: smart search field, Value: 127.0.0.1:5174/happy-new-year/tests/browser/finale.html, ID: WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD
+			22 button Reload this page, ID: ReloadButton
+		23 button Description: Share, ID: ShareButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+		24 button Description: New Tab, ID: NewTabButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+		25 button Description: Tab Overview, ID: TabOverviewButton, Secondary Actions: Move previous, Remove from toolbar
+	26 tab group Description: Tab bar, 2 tabs, ID: TabBar?isSeparate=false
+		27 tab Оживи зимний город, Value: off, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=false, Secondary Actions: close tab
+			28 image FaviconImageView
+			29 text Value: Оживи зимний город, ID: UnifiedTabBarButton._titleTextField
+		30 tab Проверка прототипа финала, Help: To interact with the items in this button, press Control-Option-Shift-Down Arrow., Value: on, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=true, Secondary Actions: close tab
+			31 image FaviconImageView
+			32 text Value: Проверка прототипа финала, ID: UnifiedTabBarButton._titleTextField
+	33 close button
+	34 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	35 minimise button
+36 menu bar
+	37 Safari
+	38 File
+	39 Edit
+	40 View, ID: SafariViewMenu
+	41 History
+	42 Bookmarks, ID: SafariBookmarksMenu
+	43 Develop
+	44 Window, ID: SafariWindowMenu
+	45 Help, ID: SafariHelpMenu

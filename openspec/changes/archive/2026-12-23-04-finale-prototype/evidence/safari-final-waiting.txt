@@ -1,0 +1,48 @@
+Window: "Проверка прототипа финала", App: Safari.
+0 standard window Проверка прототипа финала, ID: SafariWindow?IsSecure=false&UUID=9A1F9876-1483-4018-8C85-5F2BF99A6564, Secondary Actions: Raise
+	1 split group
+		2 tab group
+			3 scroll area
+				4 HTML content Description: Проверка прототипа финала, URL: 127.0.0.1:5174/happy-new-year/tests/browser/finale.html
+					5 button (disabled) Проверить финал
+					6 text Ожидается активная видимая вкладка браузера. Проверки ещё не начались.
+					7 scroll area
+						8 HTML content about:blank
+	9 image WindowControlShadowView._shadowImageView
+	10 toolbar
+		11 container Secondary Actions: Move next, Remove from toolbar
+			12 button Description: show sidebar, Help: Show sidebar, ID: SidebarButton
+			13 menu button Description: Tab Group picker, ID: TabGroupPickerButton?TabGroup=
+		14 container BackForwardSegmentedControl
+			15 button Description: Go back, Help: Show the previous page, ID: BackButton
+			16 button (disabled) Description: Go forward, Help: Show the next page, ID: ForwardButton
+		17 button Description: 7. Video, Secondary Actions: Move previous, Move next, Remove from toolbar
+		18 container Secondary Actions: Move previous, Move next, Remove from toolbar
+			19 button Page Menu, ID: AssistantButton
+			20 button Add page to Reading List, ID: OneStepBookmarkingButton
+			21 text field (settable) Description: smart search field, Value: 127.0.0.1:5174/happy-new-year/tests/browser/finale.html, ID: WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD
+			22 button Translation Available, ID: TranslationButton
+			23 button Reload this page, ID: ReloadButton
+		24 button Description: Share, ID: ShareButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+		25 button Description: New Tab, ID: NewTabButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+		26 button Description: Tab Overview, ID: TabOverviewButton, Secondary Actions: Move previous, Remove from toolbar
+	27 tab group Description: Tab bar, 2 tabs, ID: TabBar?isSeparate=false
+		28 tab Оживи зимний город, Value: off, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=false, Secondary Actions: close tab
+			29 image FaviconImageView
+			30 text Value: Оживи зимний город, ID: UnifiedTabBarButton._titleTextField
+		31 tab Проверка прототипа финала, Help: To interact with the items in this button, press Control-Option-Shift-Down Arrow., Value: on, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=true, Secondary Actions: close tab
+			32 image FaviconImageView
+			33 text Value: Проверка прототипа финала, ID: UnifiedTabBarButton._titleTextField
+	34 close button
+	35 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	36 minimise button
+37 menu bar
+	38 Safari
+	39 File
+	40 Edit
+	41 View, ID: SafariViewMenu
+	42 History
+	43 Bookmarks, ID: SafariBookmarksMenu
+	44 Develop
+	45 Window, ID: SafariWindowMenu
+	46 Help, ID: SafariHelpMenu

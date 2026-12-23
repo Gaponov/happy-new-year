@@ -1,0 +1,45 @@
+Browser tab: 957529828, Title: "Оживи зимний город", URL: "http://127.0.0.1:5174/happy-new-year/".
+1 AXWebArea Оживи зимний город, URL: 127.0.0.1:5174/happy-new-year/
+	2 container
+		3 text ЗИМНЯЯ ОТКРЫТКА
+		4 heading Оживи зимний город, Value: 1
+			5 text Оживи зимний город
+		6 container О зимнем городе
+			7 text ТАМ, ГДЕ НАЧИНАЕТСЯ ВОЛШЕБСТВО
+			8 text У каждого дома есть маленькая тайна.
+		9 container Исследование зимнего острова
+			10 container Обзор зимнего города
+				11 image
+					12 text Для просмотра острова нужен браузер с поддержкой WebGL.
+			13 container Управление и находки
+				14 container camera-help
+					15 heading Присмотритесь, Value: 2
+						16 text Присмотритесь
+					17 text Огоньки проснулись. Продолжайте рассматривать город.
+					18 definition list
+						19 container МЫШЬ
+							20 text МЫШЬ
+						21 container
+							22 text Тяните — обзор
+							23 text Колесо — масштаб
+						24 container КЛАВИАТУРА
+							25 text КЛАВИАТУРА
+						26 container
+							27 text Tab — фокус на острове
+							28 text ← → — вращение
+							29 text ↑ ↓ — наклон
+							30 text + / − — масштаб
+						31 container КАСАНИЕ
+							32 text КАСАНИЕ
+						33 container
+							34 text Один палец — обзор
+							35 text Два — масштаб
+				36 container Найдено секретов
+					37 text 1  из 7
+				38 text В этой версии доступен один секрет
+				39 checkbox Звук: включён, Value: 1
+				40 text Демонстрация прототипа
+				43 button Показать прототип финала
+				42 text Фонари уже горят. Можно продолжить осмотр острова.
+
+The focused UI element is 43 button Показать прототип финала
