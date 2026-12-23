@@ -209,3 +209,5 @@
 Итог `04-finale-prototype`: реализация и проверка завершены, 14/14 задач. Финал Chrome и Safari — 10/10 в каждом, регрессия Chrome — 21/21, модульные тесты — 23/23. Итоговые результаты и ограничения измерений: `openspec/changes/archive/2026-12-23-04-finale-prototype/verification.md`; проверка соответствия артефактам: `verify-report.md`. Архивирование и публикация не выполнялись. Обязательное удаление обеих временных кнопок и обработчиков в 06 сохраняется.
 
 `04-finale-prototype` архивировано в `openspec/changes/archive/2026-12-23-04-finale-prototype/`; основные спецификации синхронизированы. Пользователь разрешил публикацию через существующий workflow GitHub Pages.
+
+04-finale-prototype: [опубликовано](https://gaponov.github.io/happy-new-year/), [build/deploy — success](https://github.com/Gaponov/happy-new-year/actions/runs/51372648345). Опубликованный JS совпадает с проверенной локальной сборкой.
