@@ -48,7 +48,7 @@ npm run preview
 
 ## Тестовая публикация
 
-В Settings → Pages репозитория выбрать Source: GitHub Actions. Workflow `.github/workflows/pages.yml` проверяет типы, собирает приложение и публикует `dist/` после push в `main` или ручного запуска. Ожидаемый адрес: https://gaponov.github.io/happy-new-year/ (успешность публикации необходимо подтвердить отдельно).
+В Settings → Pages репозитория выбрать Source: GitHub Actions. Workflow `.github/workflows/pages.yml` проверяет типы, собирает приложение и публикует `dist/` после push в `main` или ручного запуска. Адрес: https://gaponov.github.io/happy-new-year/. Публикация изменения `03-first-awakening` проверена 23 декабря 2026: build/deploy успешно завершились, активация и восстановление первого секрета работают на публичном сайте.
 
 В Chrome и Safari проверить: видимость острова и снега, корректные пропорции при изменении окна, отсутствие ошибок WebGL и запросов 404 в консоли и Network. Проверить загрузку `snowflake.svg` из `/happy-new-year/`.
 
