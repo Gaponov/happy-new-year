@@ -40,3 +40,10 @@ header { position: absolute; z-index: 1; top: 28px; left: 32px; display: flex; a
   .controls-help dl > div + div { margin-top: 0; }
   .selection { margin-top: 16px; padding-top: 12px; min-height: 0; text-align: center; }
 }
+.progress { margin-top: 20px; font-family: system-ui, sans-serif; color: #e7cca0; }
+.progress p { margin: 0 0 6px; font-size: 24px; }
+.progress small { font-size: 11px; color: #9aafca; }
+.sound-toggle { margin-top: 18px; padding: 8px 12px; color: #e7cca0; background: #182b44; border: 1px solid #71849c; border-radius: 6px; cursor: pointer; }
+.sound-toggle:focus-visible { outline: 2px solid #ffe4a0; outline-offset: 4px; }
+.storage-status { font: 12px/1.5 system-ui, sans-serif; color: #e7cca0; }
+@media (max-width: 760px) { .progress { text-align: center; } .sound-toggle { display: block; margin-inline: auto; } }

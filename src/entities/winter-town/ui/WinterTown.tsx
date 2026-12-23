@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { AwakeningLights } from './AwakeningLights'
 import { houses, secrets, type Point, type SecretId } from '../model/layout'
 
 function Box({ position, size, color, children }: { position: Point; size: Point; color: string; children?: ReactNode }) {
@@ -31,7 +32,7 @@ function Detail({ detail, active }: { detail: typeof secrets[number]; active: bo
     {detail.shape === 'plug' && <Box position={[0, 0, -0.19]} size={[0.12, 0.07, 0.18]} color="#859bab" />}
   </group>
 }
-export function WinterTown({ active }: { active: SecretId | null }) {
+export function WinterTown({ active, awakened = false, startedAt = null }: { active: SecretId | null; awakened?: boolean; startedAt?: number | null }) {
   return <group>
     <ambientLight intensity={0.9} color="#a6c4ff" />
     <directionalLight position={[-3, 8, 5]} intensity={3} color="#deedff" />
@@ -56,9 +57,7 @@ export function WinterTown({ active }: { active: SecretId | null }) {
       {[2.2, 3.5].map(x => <Box key={x} position={[x, 0.48, -1.1 + side * 0.3]} size={[0.12, 0.95, 0.12]} color="#6e8299" />)}
     </group>)}
     <mesh position={[1.4, 0.02, -2.9]} scale={[0.7, 0.25, 0.5]}><sphereGeometry args={[1, 16, 8]} /><meshStandardMaterial color="#e0eaf3" /></mesh>
-    <Box position={[-0.75, 0.9, 2.65]} size={[0.08, 1.8, 0.08]} color="#45546d" />
-    <mesh position={[-0.75, 1.9, 2.65]}><sphereGeometry args={[0.16, 8, 8]} /><meshStandardMaterial color="#ffe5af" emissive="#ffb958" emissiveIntensity={2} /></mesh>
-    <pointLight position={[-0.75, 1.9, 2.65]} color="#ffb958" intensity={4} distance={4} />
-    {secrets.map(detail => <Detail key={detail.id} detail={detail} active={active === detail.id} />)}
+    <AwakeningLights awakened={awakened} startedAt={startedAt} />
+    {secrets.filter(detail => detail.id !== 'lamp-switch').map(detail => <Detail key={detail.id} detail={detail} active={active === detail.id} />)}
   </group>
 }
