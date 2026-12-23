@@ -1,0 +1,175 @@
+import { createRoot } from 'react-dom/client'
+import { _roots } from '@react-three/fiber'
+import type { ComponentRef } from 'react'
+import type { OrbitControls } from '@react-three/drei'
+import { OrthographicCamera, Vector2, Vector3 } from 'three'
+import { App } from '../../src/app/ui/App'
+import { secrets } from '../../src/entities/winter-town'
+import { pickDetail } from '../../src/features/explore-island/model/picking'
+import '../../src/app/styles/index.css'
+
+// Только тестовая страница: инструменты проверки не входят в обычную сборку.
+const panel = document.createElement('section')
+panel.style.cssText = 'position:fixed;z-index:10;bottom:8px;left:8px;width:460px;max-height:42vh;overflow:auto;background:#fff;color:#152435;padding:12px;font:12px/1.5 monospace;border:1px solid #678'
+panel.innerHTML = '<button id="before">Перед сценой</button> <button id="run">Запустить проверки</button><output id="focus">Фокус: —</output><pre id="results">Готовность…</pre><img id="snapshot" alt="Снимок пикселей WebGL" style="width:220px;background:#10213a" />'
+document.body.prepend(panel)
+const after = document.createElement('button')
+after.textContent = 'После сцены'; after.id = 'after'; after.style.cssText = 'position:fixed;bottom:8px;right:8px;z-index:10'
+document.body.append(after)
+createRoot(document.getElementById('root')!).render(<App />)
+const showFocus = () => {
+  document.getElementById('focus')!.textContent = ` Фокус: ${(document.activeElement as HTMLElement)?.getAttribute('aria-label') || (document.activeElement as HTMLElement)?.id || document.activeElement?.tagName}; страница ${document.hasFocus() ? 'активна' : 'вне фокуса'}`
+}
+document.addEventListener('focusin', showFocus)
+document.addEventListener('focusout', () => setTimeout(showFocus, 0))
+window.addEventListener('blur', () => setTimeout(showFocus, 0))
+
+const results = document.getElementById('results')!
+const renderResults = (text: string) => results.replaceChildren(...text.split('\n').map(line => Object.assign(document.createElement('div'), {textContent:line})))
+const report: string[] = []
+const delay = (ms = 80) => new Promise(resolve => setTimeout(resolve, ms))
+const assert = (condition: unknown, message: string) => { if (!condition) throw new Error(message) }
+const errors: string[] = []
+window.addEventListener('error', event => errors.push(event.message))
+window.addEventListener('unhandledrejection', event => errors.push(String(event.reason)))
+
+async function run() {
+  report.length = 0
+  const canvas = document.querySelector('canvas')!
+  const region = document.querySelector<HTMLDivElement>('.scene')!
+  const state = _roots.get(canvas)!.store.getState()
+  const control = state.controls as ComponentRef<typeof OrbitControls>
+  const camera = state.camera as OrthographicCamera
+  const base = Math.min(state.size.width / 15, state.size.height / 12)
+  const key = (type: string, value: string, target: EventTarget = region) => target.dispatchEvent(new KeyboardEvent(type, { key: value, bubbles: true, cancelable: true }))
+  const pointer = (type: string, x: number, y: number, id = 21, touch = false, target: EventTarget = canvas) => target.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: touch ? 'touch' : 'mouse', isPrimary: id === 21, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y, bubbles: true, cancelable: true }))
+  // Синтетические pointerId не имеют нативного захвата. Не эмулируем его средствами ОС.
+  const captureElement = control.domElement!
+  const release = captureElement.releasePointerCapture.bind(captureElement)
+  captureElement.releasePointerCapture = id => { if (captureElement.hasPointerCapture(id)) release(id) }
+  const pose = (azimuth = 0.644, polar = 1.115, zoom = 1) => {
+    control.enableDamping = false
+    control.setAzimuthalAngle(azimuth); control.setPolarAngle(polar)
+    camera.zoom = base * zoom; camera.updateProjectionMatrix(); control.update()
+    control.enableDamping = true; state.invalidate()
+  }
+  const tap = async (x: number, y: number) => { pointer('pointerdown', x, y); pointer('pointerup', x, y); await delay() }
+  const output = () => document.querySelector('.selection')!.textContent
+  const selectedNode = () => document.querySelector('.selection')
+  const project = (position: readonly number[]) => {
+    camera.updateMatrixWorld(true)
+    const projected = new Vector3(...position as [number, number, number]).project(camera)
+    const rect = canvas.getBoundingClientRect()
+    return { point: new Vector2(projected.x, projected.y), x: rect.left + (projected.x + 1) / 2 * rect.width, y: rect.top + (1 - projected.y) / 2 * rect.height }
+  }
+  const step = async (name: string, fn: () => void | Promise<void>) => {
+    try { await fn(); report.push(`PASS ${name}`) }
+    catch (error) { report.push(`FAIL ${name}: ${String(error)}`) }
+    renderResults(report.join('\n'))
+  }
+  results.textContent = `Браузер: ${navigator.userAgent}\nВыполняется…`
+  await step('WebGL: реальный кадр содержит пиксели сцены', () => {
+    assert(!state.gl.getContext().isContextLost(), 'WebGL-контекст потерян')
+    pose(); state.gl.render(state.scene, camera)
+    const data = canvas.toDataURL('image/png')
+    const context = state.gl.getContext()
+    const pixels = new Uint8Array(4 * context.drawingBufferWidth * context.drawingBufferHeight)
+    context.readPixels(0, 0, context.drawingBufferWidth, context.drawingBufferHeight, context.RGBA, context.UNSIGNED_BYTE, pixels)
+    assert(pixels.some((value, index) => index % 4 === 3 && value > 0), 'Нет непрозрачных пикселей')
+    document.querySelector<HTMLImageElement>('#snapshot')!.src = data
+  })
+  await step('Клавиатура: вращение, наклон, масштаб и общие пределы', async () => {
+    pose(); region.focus(); const initial = camera.position.clone(); const zoom = camera.zoom
+    key('keydown','ArrowRight'); key('keydown','ArrowDown'); key('keydown','='); await delay(250)
+    key('keyup','ArrowRight',window); key('keyup','ArrowDown',window); key('keyup','=',window)
+    assert(camera.position.distanceTo(initial) > 0.1 && camera.zoom > zoom, `Клавиши не изменяют камеру: frame=${state.gl.info.render.frame}, active=${state.internal.active}, frames=${state.internal.frames}, visibility=${document.visibilityState}, focus=${document.activeElement === region}, distance=${camera.position.distanceTo(initial)}, zoom=${camera.zoom}/${zoom}`)
+    pose(0, 0, 1); assert(control.getPolarAngle() >= 35 * Math.PI / 180 - 1e-5, 'Верхний предел')
+    pose(0, Math.PI, 1); assert(control.getPolarAngle() <= 75 * Math.PI / 180 + 1e-5, 'Нижний предел')
+    pose(0, 1, 1.6); key('keydown','='); await delay(120); key('keyup','=',window); assert(camera.zoom <= base * 1.6 + 1e-5, 'Предел масштаба')
+  })
+  await step('Фокус: blur очищает удержание; вне сцены клавиши свободны', async () => {
+    pose(); region.focus(); key('keydown','ArrowRight'); await delay(100); after.focus(); await delay()
+    const p = camera.position.clone(); await delay(160)
+    assert(camera.position.distanceTo(p) < 1e-5, 'Удержание осталось после blur')
+    const event = new KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true,cancelable:true})
+    after.dispatchEvent(event); await delay()
+    assert(!event.defaultPrevented && camera.position.distanceTo(p) < 1e-5, 'Перехват вне сцены')
+    region.focus(); const tab = new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}); region.dispatchEvent(tab)
+    assert(!tab.defaultPrevented, 'Tab заблокирован')
+  })
+  await step('Потеря окна и visibilitychange сбрасывают удержание', async () => {
+    region.focus(); key('keydown','ArrowRight'); await delay(100); window.dispatchEvent(new Event('blur')); await delay()
+    const p = camera.position.clone(); await delay(150); assert(camera.position.distanceTo(p) < 1e-5,'Окно: движение не сброшено')
+    key('keydown','ArrowLeft'); await delay(100); document.dispatchEvent(new Event('visibilitychange')); await delay()
+    const q = camera.position.clone(); await delay(150); assert(camera.position.distanceTo(q) < 1e-5,'Вкладка: движение не сброшено')
+  })
+  await step('Все семь деталей: открытые и перекрытые ракурсы, повторные клики', async () => {
+    for (const detail of secrets) {
+      let found: ReturnType<typeof project> | undefined
+      let blocked = false
+      for (const polar of [1.25, 0.8, 1.05]) {
+        for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 12) {
+          pose(angle,polar)
+          const point = project(detail.position)
+          const hit = pickDetail(state.raycaster,point.point,camera,state.scene)
+          if (hit === detail.id && !found) found = {...point, point: new Vector2(angle,polar)}
+          if (hit !== detail.id) blocked = true
+        }
+      }
+      assert(found, `Нет открытого ракурса: ${detail.id}`)
+      pose(found!.point.x,found!.point.y)
+      const p = project(detail.position)
+      await tap(p.x,p.y); assert(output()?.includes(detail.name),`Нет выбора: ${detail.id}`)
+      const node = selectedNode(); await tap(p.x,p.y)
+      assert(selectedNode() !== node && output()?.includes(detail.name),`Нет повторного выбора: ${detail.id}`)
+      report.push(`  ${detail.id}: открыт; перекрытый ракурс ${blocked ? 'найден' : 'нет'}`)
+    }
+  })
+  const lampPoint = () => { pose(); return project(secrets[0].position) }
+  await step('Drag от детали и к детали, отпускание вне сцены', async () => {
+    const p = lampPoint(); const node = selectedNode()
+    pointer('pointerdown',p.x,p.y); pointer('pointermove',p.x+50,p.y); pointer('pointermove',p.x,p.y); pointer('pointerup',p.x,p.y); await delay()
+    assert(selectedNode() === node,'Drag от детали выбрал цель')
+    pose(); pointer('pointerdown',p.x-60,p.y); pointer('pointermove',p.x,p.y); pointer('pointerup',p.x,p.y); await delay()
+    assert(selectedNode() === node,'Drag к детали выбрал цель')
+    pose(); pointer('pointerdown',p.x,p.y); pointer('pointerup',0,0,21,false,document); await delay()
+    assert(selectedNode() === node,'Отпускание вне сцены выбрало цель')
+  })
+  await step('Pointercancel и следующее обычное нажатие', async () => {
+    const p = lampPoint(); const node = selectedNode()
+    pointer('pointerdown',p.x,p.y); pointer('pointercancel',p.x,p.y); pointer('pointerup',p.x,p.y); await delay()
+    assert(selectedNode() === node,'Отменённый жест выбрал цель')
+    await tap(p.x,p.y); assert(output()?.includes(secrets[0].name),'После отмены клик не работает')
+  })
+  await step('Pinch: масштаб меняется, выбора нет, следующий клик работает', async () => {
+    pose(); const rect = canvas.getBoundingClientRect(); const x = rect.left+rect.width/2; const y=rect.top+rect.height/2
+    const node=selectedNode(); const zoom=camera.zoom
+    pointer('pointerdown',x-40,y,21,true); pointer('pointerdown',x+40,y,22,true)
+    pointer('pointermove',x-70,y,21,true); pointer('pointermove',x+70,y,22,true)
+    pointer('pointerup',x-70,y,21,true); pointer('pointerup',x+70,y,22,true); await delay()
+    assert(Math.abs(camera.zoom-zoom)>0.1,'Pinch не изменил масштаб')
+    assert(selectedNode()===node,'Pinch выбрал деталь')
+    const p=lampPoint(); await tap(p.x,p.y); assert(output()?.includes(secrets[0].name),'Клик после pinch не работает')
+  })
+  await step('Клавиша во время pointer-жеста запрещает выбор', async () => {
+    const p=lampPoint(); const node=selectedNode()
+    pointer('pointerdown',p.x,p.y); key('keydown','ArrowRight'); key('keyup','ArrowRight',window); pointer('pointerup',p.x,p.y); await delay()
+    assert(selectedNode()===node,'Совмещённый ввод выбрал деталь')
+    pose(); await tap(p.x,p.y); assert(selectedNode()!==node,'Следующий клик не работает')
+  })
+  await step('Demand: неподвижная сцена прекращает кадры', async () => {
+    pose(); region.blur(); await delay(300)
+    const frame=state.gl.info.render.frame; await delay(200)
+    assert(state.gl.info.render.frame===frame,'Неподвижная сцена продолжает кадры')
+  })
+  captureElement.releasePointerCapture = release
+  pose(); state.gl.render(state.scene,camera)
+  document.querySelector<HTMLImageElement>('#snapshot')!.src=canvas.toDataURL('image/png')
+  renderResults(`Браузер: ${navigator.userAgent}\n${report.join('\n')}\nОшибки: ${errors.length ? errors.join('; ') : 'нет'}\nИТОГ: ${report.filter(line=>line.startsWith('PASS')).length}/10; FAIL ${report.filter(line=>line.startsWith('FAIL')).length}`)
+}
+const ready=setInterval(()=>{
+  if(document.querySelector('canvas') && _roots.get(document.querySelector('canvas')!)?.store.getState().controls) {
+    clearInterval(ready); results.textContent='Готово. Для проверки Tab: фокус на «Запустить проверки», затем Tab — сцена, затем Tab — «После сцены».'
+  }
+},100)
+document.getElementById('run')!.addEventListener('click',()=>void run().catch(error=>{results.textContent+=`\nОшибка стенда: ${String(error)}`}))

@@ -1,0 +1,42 @@
+:root { font-family: Georgia, 'Times New Roman', serif; color: #e2eafa; background: #071326; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.greeting { min-height: 100svh; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 55%, #1b3355 0, #0b1c34 42%, #071326 75%); }
+header { position: absolute; z-index: 1; top: 28px; left: 32px; display: flex; align-items: center; gap: 12px; font: 11px system-ui, sans-serif; letter-spacing: .15em; text-transform: uppercase; color: #9eb4d4; }
+.intro { position: absolute; z-index: 1; top: 50%; left: 40px; width: 220px; transform: translateY(-50%); }
+.intro > p:first-child { font: 10px/1.8 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .18em; color: #95aaca; }
+.scene-title { position: absolute; z-index: 1; top: 28px; left: 50%; transform: translateX(-50%); margin: 0; font-size: clamp(30px, 2.8vw, 46px); line-height: 1; font-weight: normal; white-space: nowrap; pointer-events: none; }
+.description { color: #a6b8d1; font-size: 15px; line-height: 1.7; }
+.scene { position: relative; height: 100svh; min-height: 580px; margin: 0 280px; width: calc(100% - 560px); touch-action: none; outline: none; }
+.keyboard-focus-hint { display: none; position: absolute; z-index: 1; top: 88px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 95%; padding: 8px 12px; border: 1px solid #e7c889; border-radius: 6px; color: #e7c889; font: 12px/1.4 system-ui, sans-serif; pointer-events: none; }
+.scene[data-keyboard-focus="true"] .keyboard-focus-hint { display: block; }
+.exploration-sidebar { position: absolute; top: 50%; right: 32px; width: 210px; transform: translateY(-50%); }
+.controls-help { font: 12px/1.7 system-ui, sans-serif; color: #9aafca; }
+.controls-help h2 { margin: 0 0 12px; font: normal 22px Georgia, serif; color: #d3deef; }
+.controls-help p { margin: 0 0 28px; }
+.controls-help dl { margin: 0; }
+.controls-help dl > div + div { margin-top: 20px; }
+.controls-help dt { margin-bottom: 5px; font-size: 10px; text-transform: uppercase; letter-spacing: .15em; color: #cad7e9; }
+.controls-help dd { margin: 0; }
+.selection { margin: 28px 0 0; padding-top: 20px; border-top: 1px solid #9aafca30; color: #e7cca0; font-size: 14px; line-height: 1.6; min-height: 90px; }
+@media (max-width: 1100px) and (min-width: 761px) {
+  header { left: 24px; font-size: 9px; }
+  .intro { left: 24px; width: 160px; }
+  .scene-title { font-size: 32px; }
+  .scene { margin: 0 200px; width: calc(100% - 400px); }
+  .exploration-sidebar { right: 24px; width: 155px; }
+}
+@media (max-width: 760px) {
+  header { top: 18px; left: 20px; font-size: 9px; }
+  header img { width: 22px; height: 22px; }
+  .intro { display: none; }
+  .intro > p:first-child, .description { display: none; }
+  .scene-title { top: 68px; font-size: clamp(22px, 5vw, 28px); }
+  .scene { margin: 108px 0 0; width: 100%; height: 64svh; min-height: 340px; }
+  .keyboard-focus-hint { top: 8px; font-size: 10px; }
+  .exploration-sidebar { position: relative; top: auto; right: auto; width: auto; transform: none; padding: 0 24px 24px; }
+  .controls-help h2, .controls-help > p { display: none; }
+  .controls-help dl { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 11px; }
+  .controls-help dl > div + div { margin-top: 0; }
+  .selection { margin-top: 16px; padding-top: 12px; min-height: 0; text-align: center; }
+}

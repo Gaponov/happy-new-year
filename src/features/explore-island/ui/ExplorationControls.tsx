@@ -1,0 +1,123 @@
+import { useEffect, useRef, type ComponentRef, type RefObject } from 'react'
+import { OrbitControls } from '@react-three/drei'
+import { useFrame, useThree } from '@react-three/fiber'
+import { OrthographicCamera, Vector2 } from 'three'
+import { cameraKeys, clamp, KeyboardInput, limits, TapGesture } from '../model/input'
+import { pickDetail } from '../model/picking'
+
+export function ExplorationControls({ region, onSelect }: { region: RefObject<HTMLDivElement | null>; onSelect: (id: string) => void }) {
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
+  const keyboard = useRef(new KeyboardInput())
+  const gesture = useRef(new TapGesture())
+  const baseZoom = useRef(1)
+  const { camera, gl, scene, raycaster, size, invalidate } = useThree()
+  const ortho = camera as OrthographicCamera
+
+  useEffect(() => {
+    if (size.width <= 0 || size.height <= 0) return
+    const base = Math.min(size.width / 15, size.height / 12)
+    const relative = clamp(ortho.zoom / baseZoom.current, limits.minZoom, limits.maxZoom)
+    baseZoom.current = base
+    ortho.zoom = base * relative
+    ortho.updateProjectionMatrix()
+    if (controls.current) {
+      controls.current.minZoom = base * limits.minZoom
+      controls.current.maxZoom = base * limits.maxZoom
+    }
+    invalidate()
+  }, [size.width, size.height, ortho, invalidate])
+
+  useFrame((_, dt) => {
+    const control = controls.current
+    if (!control || !keyboard.current.held.size) return
+    const step = keyboard.current.step(dt)
+    control.enableDamping = false
+    control.setAzimuthalAngle(control.getAzimuthalAngle() + step.azimuth)
+    control.setPolarAngle(clamp(control.getPolarAngle() + step.polar, limits.minPolar, limits.maxPolar))
+    ortho.zoom = clamp(ortho.zoom * step.zoom, baseZoom.current * limits.minZoom, baseZoom.current * limits.maxZoom)
+    ortho.updateProjectionMatrix()
+    control.update()
+    control.enableDamping = true
+    invalidate()
+  }, -2)
+
+  useEffect(() => {
+    const canvas = gl.domElement
+    const area = region.current
+    if (!area) return
+    const pointers = new Set<number>()
+    const stopInertia = () => {
+      const control = controls.current
+      if (!control) return
+      // Flush OrbitControls' pending deltas while preserving the visible pose.
+      const position = camera.position.clone()
+      const damping = control.dampingFactor
+      control.dampingFactor = 1
+      control.update()
+      camera.position.copy(position)
+      control.update()
+      control.dampingFactor = damping
+    }
+    const pick = (event: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect()
+      const point = new Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1)
+      return pickDetail(raycaster, point, camera, scene)
+    }
+    const down = (event: PointerEvent) => {
+      if (event.button !== 0) return
+      area.focus({ preventScroll: true })
+      stopInertia()
+      pointers.add(event.pointerId)
+      gesture.current.begin(event.pointerId, event.clientX, event.clientY, event.timeStamp, pick(event))
+      if (pointers.size > 1 || keyboard.current.held.size) gesture.current.cancel()
+    }
+    const move = (event: PointerEvent) => gesture.current.move(event.pointerId, event.clientX, event.clientY)
+    const up = (event: PointerEvent) => {
+      if (!pointers.has(event.pointerId)) return
+      const rect = canvas.getBoundingClientRect()
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom
+      const selected = gesture.current.end(event.pointerId, event.clientX, event.clientY, event.timeStamp, pick(event), inside)
+      pointers.delete(event.pointerId)
+      if (pointers.size) gesture.current.cancel()
+      if (selected) onSelect(selected)
+    }
+    const cancel = () => { gesture.current.cancel() }
+    const clear = () => { keyboard.current.clear(); gesture.current.reset(); pointers.clear() }
+    const keydown = (event: KeyboardEvent) => {
+      if (document.activeElement !== area || !cameraKeys.has(event.key) || event.altKey || event.ctrlKey || event.metaKey) return
+      event.preventDefault()
+      gesture.current.cancel()
+      if (!keyboard.current.held.size) stopInertia()
+      keyboard.current.press(event.key)
+      invalidate()
+    }
+    const keyup = (event: KeyboardEvent) => keyboard.current.release(event.key)
+    canvas.addEventListener('pointerdown', down, true)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up, true)
+    canvas.addEventListener('pointercancel', cancel)
+    canvas.addEventListener('wheel', cancel)
+    canvas.addEventListener('lostpointercapture', cancel)
+    area.addEventListener('keydown', keydown)
+    area.addEventListener('blur', clear)
+    window.addEventListener('keyup', keyup)
+    window.addEventListener('blur', clear)
+    document.addEventListener('visibilitychange', clear)
+    return () => {
+      clear()
+      canvas.removeEventListener('pointerdown', down, true)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up, true)
+      canvas.removeEventListener('pointercancel', cancel)
+      canvas.removeEventListener('wheel', cancel)
+      canvas.removeEventListener('lostpointercapture', cancel)
+      area.removeEventListener('keydown', keydown)
+      area.removeEventListener('blur', clear)
+      window.removeEventListener('keyup', keyup)
+      window.removeEventListener('blur', clear)
+      document.removeEventListener('visibilitychange', clear)
+    }
+  }, [camera, gl, scene, raycaster, region, onSelect, invalidate])
+
+  return <OrbitControls ref={controls} makeDefault target={[0, 0.65, 0]} enablePan={false} minPolarAngle={limits.minPolar} maxPolarAngle={limits.maxPolar} enableDamping dampingFactor={0.12} />
+}

@@ -4,10 +4,13 @@ context: |
   Language: Russian
   All artifacts must be written in Russian.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Архитектура исходников в src/: Feature-Sliced Design (FSD).
+  При планировании и реализации соблюдать границы слоёв и слайсов FSD,
+  направление зависимостей и публичные API слайсов.
   При подготовке изменений сверяться с planning/README.md: там сохранены согласованные
   требования, художественное направление, срок и порядок изменений. Не запрашивать
   повторно уже принятые решения и не выдавать оставшиеся предложения за утверждённые.
-  Current phase: 01-project-foundation завершено и архивировано; основные спецификации синхронизированы.
+  Current phase: 01-project-foundation и 02-island-exploration завершены и архивированы; основные спецификации синхронизированы.
   Последующие изменения требуют отдельного запроса пользователя.
 
 # Per-artifact rules (optional)

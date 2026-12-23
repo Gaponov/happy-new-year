@@ -1,0 +1,76 @@
+Window: "Проверка исследования острова", App: Safari.
+0 standard window Проверка исследования острова, ID: SafariWindow?IsSecure=false&UUID=EFFA5454-036C-45F6-AC2B-8062453FB5EB, Secondary Actions: Raise
+	1 split group
+		2 tab group
+			3 scroll area
+				4 HTML content Description: Проверка исследования острова, URL: 127.0.0.1:5175/happy-new-year/tests/browser/
+					5 button Перед сценой
+					6 button Запустить проверки
+					7 container Фокус: Обзор зимнего города; страница активна
+						8 text  Фокус: Обзор зимнего города; страница активна
+					9 container
+						10 text Браузер: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.2 Safari/605.1.15 PASS WebGL: реальный кадр содержит пиксели сцены PASS Клавиатура: вращение, наклон, масштаб и общие пределы PASS Фокус: blur очищает удержание; вне сцены клавиши свободны PASS Потеря окна и visibilitychange сбрасывают удержание   lamp-switch: открыт; перекрытый ракурс найден   woodpile: открыт; перекрытый ракурс найден   bakery-bell: открыт; перекрытый ракурс найден   weathercock: открыт; перекрытый ракурс нет   tree-plug: открыт; перекрытый ракурс найден   mitten: открыт; перекрытый ракурс найден   frozen-bell: открыт; перекрытый ракурс найден PASS Все семь деталей: открытые и перекрытые ракурсы, повторные клики PASS Drag от детали и к детали, отпускание вне сцены PASS Pointercancel и следующее обычное нажатие PASS Pinch: масштаб меняется, выбора нет, следующий клик работает PASS Клавиша во время pointer-жеста запрещает выбор PASS Demand: неподвижная сцена прекращает кадры Ошибки: нет ИТОГ: 10/10; FAIL 0
+					11 image Снимок пикселей WebGL
+					12 container
+						13 text ЗИМНЯЯ ОТКРЫТКА
+						14 heading Оживи зимний город, Value: 1
+							15 text Оживи зимний город
+						16 container О зимнем городе
+							17 text ТАМ, ГДЕ НАЧИНАЕТСЯ ВОЛШЕБСТВО
+							18 text У каждого дома есть маленькая тайна.
+						19 container Исследование зимнего острова
+							20 container Обзор зимнего города
+								21 text Для просмотра острова нужен браузер с поддержкой WebGL.
+							22 container Управление и находки
+								23 heading Присмотритесь, Value: 2
+									24 text Присмотритесь
+								25 text Поворачивайте остров и нажимайте на необычные детали.
+								26 description list
+									27 text МЫШЬ
+									28 container
+										29 text Тяните — обзор Колесо — масштаб
+									30 text КЛАВИАТУРА
+									31 container
+										32 text Tab — фокус на острове ← → — вращение ↑ ↓ — наклон + / − — масштаб
+									33 text КАСАНИЕ
+									34 container
+										35 text Один палец — обзор Два — масштаб
+								36 text Вы заметили: Выключатель на фонаре
+					37 button После сцены
+	38 container
+		39 image WindowControlShadowView._shadowImageView
+		40 toolbar
+			41 container Secondary Actions: Move next, Remove from toolbar
+				42 button Description: show sidebar, Help: Show sidebar, ID: SidebarButton
+				43 menu button Description: Tab Group picker, ID: TabGroupPickerButton?TabGroup=
+			44 container BackForwardSegmentedControl
+				45 button Description: Go back, Help: Show the previous page, ID: BackButton
+				46 button (disabled) Description: Go forward, Help: Show the next page, ID: ForwardButton
+			47 button Description: 7. Video, Secondary Actions: Move previous, Move next, Remove from toolbar
+			48 container Secondary Actions: Move previous, Move next, Remove from toolbar
+				49 button Page Menu, ID: AssistantButton
+				50 button Add page to Reading List, ID: OneStepBookmarkingButton
+				51 text field (settable) Description: smart search field, Value: 127.0.0.1:5175/happy-new-year/tests/browser/, ID: WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD
+				52 button Reload this page, ID: ReloadButton
+			53 button Description: Share, ID: ShareButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+			54 button Description: New Tab, ID: NewTabButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+			55 button Description: Tab Overview, ID: TabOverviewButton, Secondary Actions: Move previous, Remove from toolbar
+		56 tab group Description: Tab bar, 2 tabs, ID: TabBar?isSeparate=false
+			57 tab Оживи зимний город, Value: off, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=false, Secondary Actions: close tab
+				58 image FaviconImageView
+				59 text Value: Оживи зимний город, ID: UnifiedTabBarButton._titleTextField
+			60 tab Проверка исследования острова, Help: To interact with the items in this button, press Control-Option-Shift-Down Arrow., Value: on, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=true, Secondary Actions: close tab
+				61 image FaviconImageView
+				62 text Value: Проверка исследования острова, ID: UnifiedTabBarButton._titleTextField
+63 menu bar
+	64 Safari
+	65 File
+	66 Edit
+	67 View, ID: SafariViewMenu
+	68 History
+	69 Bookmarks, ID: SafariBookmarksMenu
+	70 Develop
+	71 Window, ID: SafariWindowMenu
+	72 Help, ID: SafariHelpMenu
+
+The focused UI element is 20 container Обзор зимнего города
