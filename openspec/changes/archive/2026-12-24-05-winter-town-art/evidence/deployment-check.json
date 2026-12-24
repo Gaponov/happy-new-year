@@ -1,0 +1,12 @@
+{
+  "site": "https://gaponov.github.io/happy-new-year/",
+  "workflow": "https://github.com/Gaponov/happy-new-year/actions/runs/51654984621",
+  "commit": "c3a50d118fdcc55451c0733f0531ee661d7a7d0c",
+  "htmlStatus": 200,
+  "script": "https://gaponov.github.io/happy-new-year/assets/index-BwVrXI_O.js",
+  "scriptStatus": 200,
+  "scriptBytes": 1274270,
+  "sha256": "d2bd1dddd6cf197114a9d52f5497da0879573a228a872bf7821cef7906d91e5b",
+  "localBuildFileExists": true,
+  "matchesVerifiedLocalBuild": true
+}
