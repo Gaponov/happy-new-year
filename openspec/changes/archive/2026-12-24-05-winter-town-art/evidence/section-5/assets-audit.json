@@ -1,0 +1,42 @@
+{
+  "missingRegistryTargets": [],
+  "dist": [
+    {
+      "path": "assets/index-BmVHQ2Iq.css",
+      "bytes": 4718,
+      "gzipBytes": 1572,
+      "sha256": "2c7d7e340eee8ec86c87465bceee9279db20ae6bd03dacb5c80d0b234595da07"
+    },
+    {
+      "path": "assets/index-BwVrXI_O.js",
+      "bytes": 1274270,
+      "gzipBytes": 344472,
+      "sha256": "d2bd1dddd6cf197114a9d52f5497da0879573a228a872bf7821cef7906d91e5b"
+    },
+    {
+      "path": "audio/Kenney-LICENSE.txt",
+      "bytes": 553,
+      "gzipBytes": 330,
+      "sha256": "cefbf7ebb51b02ecf4748b1112d5c6a2d04aa0ea82e885e74680b62ea6d3a712"
+    },
+    {
+      "path": "audio/lamp-switch.wav",
+      "bytes": 109390,
+      "gzipBytes": 9849,
+      "sha256": "56a1dd5278d06b4c47c69d7664482bcb3feeac3027fdd8cb6d0883fda7738eb2"
+    },
+    {
+      "path": "index.html",
+      "bytes": 530,
+      "gzipBytes": 362,
+      "sha256": "bc517cae98a478426fc78459e385696f703d33cead05c968f5828292be77f54f"
+    },
+    {
+      "path": "snowflake.svg",
+      "bytes": 237,
+      "gzipBytes": 195,
+      "sha256": "f21454ce504f22a535da1b0fc444afa7a1c20393a99bbcbb809cd1ccf192cf3b"
+    }
+  ],
+  "gzipLevel": 9
+}

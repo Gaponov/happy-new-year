@@ -1,0 +1,242 @@
+[
+  {
+    "view": "Спереди",
+    "result": [
+      {
+        "id": "lamp-switch",
+        "visible": true,
+        "first": "lamp-switch"
+      },
+      {
+        "id": "woodpile",
+        "visible": false,
+        "first": "Первый дом"
+      },
+      {
+        "id": "bakery-bell",
+        "visible": false,
+        "first": "Пекарня"
+      },
+      {
+        "id": "weathercock",
+        "visible": true,
+        "first": "weathercock"
+      },
+      {
+        "id": "tree-plug",
+        "visible": false,
+        "first": "геометрия"
+      },
+      {
+        "id": "mitten",
+        "visible": true,
+        "first": "mitten"
+      },
+      {
+        "id": "frozen-bell",
+        "visible": true,
+        "first": "frozen-bell"
+      }
+    ]
+  },
+  {
+    "view": "Справа",
+    "result": [
+      {
+        "id": "lamp-switch",
+        "visible": true,
+        "first": "lamp-switch"
+      },
+      {
+        "id": "woodpile",
+        "visible": true,
+        "first": "woodpile"
+      },
+      {
+        "id": "bakery-bell",
+        "visible": false,
+        "first": "Пекарня"
+      },
+      {
+        "id": "weathercock",
+        "visible": true,
+        "first": "weathercock"
+      },
+      {
+        "id": "tree-plug",
+        "visible": true,
+        "first": "tree-plug"
+      },
+      {
+        "id": "mitten",
+        "visible": true,
+        "first": "mitten"
+      },
+      {
+        "id": "frozen-bell",
+        "visible": false,
+        "first": "bridge"
+      }
+    ]
+  },
+  {
+    "view": "Сзади",
+    "result": [
+      {
+        "id": "lamp-switch",
+        "visible": false,
+        "first": "lamp-post"
+      },
+      {
+        "id": "woodpile",
+        "visible": true,
+        "first": "woodpile"
+      },
+      {
+        "id": "bakery-bell",
+        "visible": true,
+        "first": "bakery-bell"
+      },
+      {
+        "id": "weathercock",
+        "visible": true,
+        "first": "weathercock"
+      },
+      {
+        "id": "tree-plug",
+        "visible": true,
+        "first": "tree-plug"
+      },
+      {
+        "id": "mitten",
+        "visible": true,
+        "first": "mitten"
+      },
+      {
+        "id": "frozen-bell",
+        "visible": true,
+        "first": "frozen-bell"
+      }
+    ]
+  },
+  {
+    "view": "Слева",
+    "result": [
+      {
+        "id": "lamp-switch",
+        "visible": true,
+        "first": "lamp-switch"
+      },
+      {
+        "id": "woodpile",
+        "visible": true,
+        "first": "woodpile"
+      },
+      {
+        "id": "bakery-bell",
+        "visible": true,
+        "first": "bakery-bell"
+      },
+      {
+        "id": "weathercock",
+        "visible": true,
+        "first": "weathercock"
+      },
+      {
+        "id": "tree-plug",
+        "visible": false,
+        "first": "Первый дом"
+      },
+      {
+        "id": "mitten",
+        "visible": true,
+        "first": "mitten"
+      },
+      {
+        "id": "frozen-bell",
+        "visible": false,
+        "first": "bridge"
+      }
+    ]
+  },
+  {
+    "view": "Сверху",
+    "result": [
+      {
+        "id": "lamp-switch",
+        "visible": false,
+        "first": "composition-blockout"
+      },
+      {
+        "id": "woodpile",
+        "visible": true,
+        "first": "woodpile"
+      },
+      {
+        "id": "bakery-bell",
+        "visible": true,
+        "first": "bakery-bell"
+      },
+      {
+        "id": "weathercock",
+        "visible": true,
+        "first": "weathercock"
+      },
+      {
+        "id": "tree-plug",
+        "visible": true,
+        "first": "tree-plug"
+      },
+      {
+        "id": "mitten",
+        "visible": true,
+        "first": "mitten"
+      },
+      {
+        "id": "frozen-bell",
+        "visible": false,
+        "first": "bridge"
+      }
+    ]
+  },
+  {
+    "view": "Под мостом",
+    "result": [
+      {
+        "id": "lamp-switch",
+        "visible": true,
+        "first": "lamp-switch"
+      },
+      {
+        "id": "woodpile",
+        "visible": false,
+        "first": "Пекарня"
+      },
+      {
+        "id": "bakery-bell",
+        "visible": true,
+        "first": "bakery-bell"
+      },
+      {
+        "id": "weathercock",
+        "visible": true,
+        "first": "weathercock"
+      },
+      {
+        "id": "tree-plug",
+        "visible": false,
+        "first": "геометрия"
+      },
+      {
+        "id": "mitten",
+        "visible": false,
+        "first": "Смотритель"
+      },
+      {
+        "id": "frozen-bell",
+        "visible": true,
+        "first": "frozen-bell"
+      }
+    ]
+  }
+]

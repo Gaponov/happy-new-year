@@ -6,7 +6,7 @@ import { cameraKeys, clamp, KeyboardInput, limits, TapGesture } from '../model/i
 import type { SceneCameraPort } from '../../../shared/lib/scene-camera'
 import { pickDetail } from '../model/picking'
 
-export function ExplorationControls({ region, onSelect, blocked = false, festive = false, port }: { region: RefObject<HTMLDivElement | null>; onSelect: (id: string) => void; blocked?: boolean; festive?: boolean; port?: RefObject<SceneCameraPort | null> }) {
+export function ExplorationControls({ region, onSelect, blocked = false, festive = false, port, framing }: { region: RefObject<HTMLDivElement | null>; onSelect: (id: string) => void; blocked?: boolean; festive?: boolean; port?: RefObject<SceneCameraPort | null>; framing?: {width:number;height:number;target:[number,number,number]} }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const keyboard = useRef(new KeyboardInput())
   const gesture = useRef(new TapGesture())
@@ -51,7 +51,7 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
 
   useEffect(() => {
     if (size.width <= 0 || size.height <= 0) return
-    const base = Math.min(size.width / 15, size.height / 12)
+    const base = Math.min(size.width / (framing?.width??15), size.height / (framing?.height??12))
     const relative = locked.current ? ortho.zoom / baseZoom.current : clamp(ortho.zoom / baseZoom.current, minZoom, maxZoom)
     baseZoom.current = base
     ortho.zoom = base * relative
@@ -61,7 +61,7 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
       controls.current.maxZoom = base * maxZoom
     }
     invalidate()
-  }, [size.width, size.height, ortho, invalidate, minZoom, maxZoom])
+  }, [size.width, size.height, ortho, invalidate, minZoom, maxZoom, framing?.width, framing?.height])
 
   useFrame((_, dt) => {
     const control = controls.current
@@ -149,5 +149,5 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
     }
   }, [camera, gl, scene, raycaster, region, onSelect, invalidate])
 
-  return <OrbitControls ref={controls} makeDefault target={[0, 0.65, 0]} enablePan={false} minPolarAngle={limits.minPolar} maxPolarAngle={limits.maxPolar} enableDamping dampingFactor={0.12} />
+  return <OrbitControls ref={controls} makeDefault target={framing?.target??[0, 0.65, 0]} enablePan={false} minPolarAngle={limits.minPolar} maxPolarAngle={limits.maxPolar} enableDamping dampingFactor={0.12} />
 }

@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["suite.tsx", "fixture.tsx", "finale-suite.tsx"]
+  "include": ["suite.tsx", "fixture.tsx", "finale-suite.tsx", "art-study.tsx", "art-baseline.tsx", "art-town.tsx", "art-live.tsx", "art-live-suite.tsx", "art-finale-suite.tsx", "art-phases.tsx", "art-performance.tsx", "download-report.ts"]
 }

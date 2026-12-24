@@ -24,3 +24,16 @@ test('raycast учитывает реальные перекрытия и род
   assert.equal(cast(), null, 'невидимую группу нельзя выбрать')
   geometry.dispose(); material.dispose()
 })
+
+test('атмосфера пропускает луч, прозрачные игровые препятствия сохраняют перекрытие',()=>{
+  const scene=new Scene(),camera=new OrthographicCamera(-2,2,2,-2,.1,100)
+  camera.position.set(0,0,10);camera.lookAt(0,0,0)
+  const geometry=new BoxGeometry(1,1,1),material=new MeshBasicMaterial({transparent:true,opacity:.2})
+  const detail=new Group();detail.userData.secretId='frozen-bell';detail.add(new Mesh(geometry,material));scene.add(detail)
+  const fog=new Group();fog.userData.pickThrough=true;const mesh=new Mesh(geometry,material);mesh.position.z=2;fog.add(mesh);scene.add(fog)
+  const cast=()=>pickDetail(new Raycaster(),new Vector2(0,0),camera,scene)
+  assert.equal(cast(),'frozen-bell')
+  fog.userData.pickThrough=false;assert.equal(cast(),null,'прозрачность сама по себе не отменяет препятствие')
+  fog.visible=false;assert.equal(cast(),'frozen-bell')
+  geometry.dispose();material.dispose()
+})

@@ -1,0 +1,463 @@
+Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36
+PASS Полная последовательность 12 секунд и порядок эффектов
+FAIL Пропуск в трёх фазах и reduced-motion совпадают с полным результатом: Error: Пропуск отличается, фаза 100
+PASS 0/7 и 1/7: сохранение, возврат, фонари без повторной реакции
+PASS Близкий, задний и боковой старт; узкое/широкое окно и resize в финале
+PASS Перезагрузка и hidden/reduced во время постановки
+PASS Четыре стороны, звезда, островки, семь исходных деталей
+PASS Ошибки браузера отсутствуют
+Ошибки: []
+Этапы:
+[
+  {
+    "phase": "pause",
+    "auroraStrength": 0,
+    "visual": {
+      "active": true,
+      "elapsed": 1069.5999999046326,
+      "reduced": false,
+      "source": [
+        0.55,
+        0.6400000000000001,
+        3.378
+      ],
+      "dim": 0.35,
+      "wave": 0,
+      "decorations": 0,
+      "star": 0,
+      "islands": 0,
+      "camera": 0.3262860639517558,
+      "pickThrough": true
+    },
+    "camera": {
+      "position": [
+        9.339912891541507,
+        8.335479240956326,
+        12.418716474200536
+      ],
+      "target": [
+        0,
+        0.7504731322078684,
+        -0.050473132207868365
+      ],
+      "zoom": 0.646865086602311
+    },
+    "lamps": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ids": [
+      "woodpile",
+      "weathercock",
+      "bakery-bell",
+      "tree-plug",
+      "frozen-bell",
+      "mitten",
+      "lamp-switch"
+    ],
+    "signs": {
+      "frontend-universe-sign": {
+        "text": "Frontend Universe",
+        "emission": 0
+      },
+      "keeper-sign": {
+        "text": "ДИТ \"Сервисы\" и безопасности",
+        "emission": 0
+      }
+    },
+    "plays": 0,
+    "snow": {
+      "pickThrough": true,
+      "elapsed": 0.2720999999046326,
+      "paused": true,
+      "reduced": false
+    },
+    "awake": {
+      "awakened": false,
+      "reactionComplete": true,
+      "festive": false
+    },
+    "progress": "0 из 7",
+    "mode": "playing",
+    "tap": {
+      "x": 596.2916490738896,
+      "y": 464.6608544357059,
+      "ndc": [
+        -0.12141208590586211,
+        -0.09331965749577865
+      ]
+    },
+    "render": {
+      "frame": 81,
+      "calls": 1803,
+      "triangles": 455858,
+      "points": 110,
+      "lines": 0,
+      "geometries": 589,
+      "textures": 7
+    }
+  },
+  {
+    "phase": "wave",
+    "auroraStrength": 0,
+    "visual": {
+      "active": true,
+      "elapsed": 3519.0999999046326,
+      "reduced": false,
+      "source": [
+        0.55,
+        0.6400000000000001,
+        3.378
+      ],
+      "dim": 0.4900929847235338,
+      "wave": 0.2155276688054367,
+      "decorations": 0,
+      "star": 0,
+      "islands": 0,
+      "camera": 1,
+      "pickThrough": true
+    },
+    "camera": {
+      "position": [
+        13.000000000000002,
+        12,
+        16.999999999999996
+      ],
+      "target": [
+        0,
+        1.3,
+        -0.6
+      ],
+      "zoom": 0.6662961349237675
+    },
+    "lamps": [
+      0.4436401136805193,
+      0.1966332493798583,
+      0,
+      0
+    ],
+    "ids": [
+      "woodpile",
+      "weathercock",
+      "bakery-bell",
+      "tree-plug",
+      "frozen-bell",
+      "mitten",
+      "lamp-switch"
+    ],
+    "signs": {
+      "frontend-universe-sign": {
+        "text": "Frontend Universe",
+        "emission": 0
+      },
+      "keeper-sign": {
+        "text": "ДИТ \"Сервисы\" и безопасности",
+        "emission": 0
+      }
+    },
+    "plays": 0,
+    "snow": {
+      "pickThrough": true,
+      "elapsed": 0.9970999999046326,
+      "paused": false,
+      "reduced": false
+    },
+    "awake": {
+      "awakened": false,
+      "reactionComplete": true,
+      "festive": false
+    },
+    "progress": "0 из 7",
+    "mode": "playing",
+    "tap": {
+      "x": 586.3903012370029,
+      "y": 485.4975553033827,
+      "ndc": [
+        -0.1489158298972142,
+        -0.14234718894913573
+      ]
+    },
+    "render": {
+      "frame": 368,
+      "calls": 1803,
+      "triangles": 455858,
+      "points": 110,
+      "lines": 0,
+      "geometries": 589,
+      "textures": 7
+    }
+  },
+  {
+    "phase": "decoration",
+    "auroraStrength": 0.22835447679346357,
+    "visual": {
+      "active": true,
+      "elapsed": 6519.099999904633,
+      "reduced": false,
+      "source": [
+        0.55,
+        0.6400000000000001,
+        3.378
+      ],
+      "dim": 1,
+      "wave": 1,
+      "decorations": 0.45670895358692715,
+      "star": 0,
+      "islands": 0,
+      "camera": 1,
+      "pickThrough": true
+    },
+    "camera": {
+      "position": [
+        13.000000000000002,
+        12,
+        16.999999999999996
+      ],
+      "target": [
+        0,
+        1.3,
+        -0.6
+      ],
+      "zoom": 0.6662961349237675
+    },
+    "lamps": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "ids": [
+      "woodpile",
+      "weathercock",
+      "bakery-bell",
+      "tree-plug",
+      "frozen-bell",
+      "mitten",
+      "lamp-switch"
+    ],
+    "signs": {
+      "frontend-universe-sign": {
+        "text": "Frontend Universe",
+        "emission": 0.319696267510849
+      },
+      "keeper-sign": {
+        "text": "ДИТ \"Сервисы\" и безопасности",
+        "emission": 0.9
+      }
+    },
+    "plays": 0,
+    "snow": {
+      "pickThrough": true,
+      "elapsed": 3.9969999997615813,
+      "paused": false,
+      "reduced": false
+    },
+    "awake": {
+      "awakened": false,
+      "reactionComplete": true,
+      "festive": true
+    },
+    "progress": "0 из 7",
+    "mode": "playing",
+    "tap": {
+      "x": 586.3421524585629,
+      "y": 485.52619177413084,
+      "ndc": [
+        -0.1490495765039921,
+        -0.14241456888030773
+      ]
+    },
+    "render": {
+      "frame": 703,
+      "calls": 1903,
+      "triangles": 474202,
+      "points": 110,
+      "lines": 0,
+      "geometries": 667,
+      "textures": 7
+    }
+  },
+  {
+    "phase": "islands",
+    "auroraStrength": 0.5,
+    "visual": {
+      "active": true,
+      "elapsed": 9219.199999809265,
+      "reduced": false,
+      "source": [
+        0.55,
+        0.6400000000000001,
+        3.378
+      ],
+      "dim": 1,
+      "wave": 1,
+      "decorations": 1,
+      "star": 1,
+      "islands": 0.29493517439622824,
+      "camera": 1,
+      "pickThrough": true
+    },
+    "camera": {
+      "position": [
+        13.000000000000002,
+        12,
+        16.999999999999996
+      ],
+      "target": [
+        0,
+        1.3,
+        -0.6
+      ],
+      "zoom": 0.6662961349237675
+    },
+    "lamps": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "ids": [
+      "woodpile",
+      "weathercock",
+      "bakery-bell",
+      "tree-plug",
+      "frozen-bell",
+      "mitten",
+      "lamp-switch"
+    ],
+    "signs": {
+      "frontend-universe-sign": {
+        "text": "Frontend Universe",
+        "emission": 0.7
+      },
+      "keeper-sign": {
+        "text": "ДИТ \"Сервисы\" и безопасности",
+        "emission": 0.9
+      }
+    },
+    "plays": 0,
+    "snow": {
+      "pickThrough": true,
+      "elapsed": 6.697199999809265,
+      "paused": false,
+      "reduced": false
+    },
+    "awake": {
+      "awakened": false,
+      "reactionComplete": true,
+      "festive": true
+    },
+    "progress": "0 из 7",
+    "mode": "playing",
+    "tap": {
+      "x": 586.3421524585629,
+      "y": 485.52619177413084,
+      "ndc": [
+        -0.1490495765039921,
+        -0.14241456888030773
+      ]
+    },
+    "render": {
+      "frame": 1019,
+      "calls": 2343,
+      "triangles": 588338,
+      "points": 110,
+      "lines": 0,
+      "geometries": 729,
+      "textures": 13
+    }
+  },
+  {
+    "phase": "final",
+    "elapsed": 12192,
+    "auroraStrength": 0.5,
+    "visual": {
+      "active": true,
+      "elapsed": 12000,
+      "reduced": false,
+      "source": [
+        0.55,
+        0.6400000000000001,
+        3.378
+      ],
+      "dim": 1,
+      "wave": 1,
+      "decorations": 1,
+      "star": 1,
+      "islands": 1,
+      "camera": 1,
+      "pickThrough": true
+    },
+    "camera": {
+      "position": [
+        13.000000000000002,
+        12,
+        16.999999999999996
+      ],
+      "target": [
+        0,
+        1.3,
+        -0.6
+      ],
+      "zoom": 0.6662961349237675
+    },
+    "lamps": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "ids": [
+      "woodpile",
+      "weathercock",
+      "bakery-bell",
+      "tree-plug",
+      "frozen-bell",
+      "mitten",
+      "lamp-switch"
+    ],
+    "signs": {
+      "frontend-universe-sign": {
+        "text": "Frontend Universe",
+        "emission": 0.7
+      },
+      "keeper-sign": {
+        "text": "ДИТ \"Сервисы\" и безопасности",
+        "emission": 0.9
+      }
+    },
+    "plays": 0,
+    "snow": {
+      "pickThrough": true,
+      "elapsed": 9.716199999809264,
+      "paused": false,
+      "reduced": false
+    },
+    "awake": {
+      "awakened": false,
+      "reactionComplete": true,
+      "festive": true
+    },
+    "progress": "0 из 7",
+    "mode": "festive",
+    "tap": {
+      "x": 586.3421524585629,
+      "y": 485.52619177413084,
+      "ndc": [
+        -0.1490495765039921,
+        -0.14241456888030773
+      ]
+    },
+    "render": {
+      "frame": 1350,
+      "calls": 2343,
+      "triangles": 588338,
+      "points": 110,
+      "lines": 0,
+      "geometries": 729,
+      "textures": 13
+    }
+  }
+]

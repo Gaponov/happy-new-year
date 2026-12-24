@@ -1,0 +1,50 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { AmbientLight, DirectionalLight, Group } from 'three'
+import type { CelebrationSource } from '../../model/celebration'
+import type { SecretId } from '../../model/layout'
+import { artSecretPosition } from '../../model/art-layout'
+import { awakeningLevel, createArtLighting } from '../../model/art-runtime'
+import { ArtCelebration } from './ArtCelebration'
+import { ArtTown } from './ArtTown'
+import { WinterAtmosphere } from './WinterAtmosphere'
+
+export type TownViewProps={active:SecretId|null;awakened?:boolean;startedAt?:number|null;celebration?:CelebrationSource}
+export function LivingArtTown({active,awakened=false,startedAt=null,celebration}:TownViewProps){
+  const {invalidate}=useThree()
+  const lighting=useMemo(createArtLighting,[])
+  const root=useRef<Group>(null),ambient=useRef<AmbientLight>(null),moon=useRef<DirectionalLight>(null),warm=useRef<DirectionalLight>(null)
+  const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [festive,setFestive]=useState(false)
+  useEffect(()=>{
+    const query=window.matchMedia('(prefers-reduced-motion: reduce)'),change=()=>{setReduced(query.matches);invalidate()}
+    query.addEventListener('change',change);return()=>query.removeEventListener('change',change)
+  },[invalidate])
+  useEffect(()=>{invalidate()},[awakened,startedAt,active,invalidate])
+  useFrame(()=>{
+    const v=celebration?.current,decorations=v?.active?v.decorations:0
+    const now=Date.now(),level=(i:number)=>Math.max(awakeningLevel(awakened,startedAt,now,i,reduced),v?.active?Math.max(0,Math.min(1,(v.wave-i*.12)*2.1)):0)*(v?.dim??1)
+    lighting.lamps.forEach((p,i)=>{p.current=level(i)})
+    lighting.keeperSign.current=level(4);lighting.arch.current=decorations
+    lighting.decorations.current=decorations;lighting.tree.current=decorations;lighting.star.current=v?.active?v.star:0;lighting.islands.current=v?.active?v.islands:0
+    const ready=!!v?.active&&v.decorations>.35
+    if(ready!==festive)setFestive(ready)
+    if(ambient.current)ambient.current.intensity=.55+decorations*.22
+    if(moon.current)moon.current.intensity=(2.3+decorations*.3)*(v?.dim??1)
+    if(warm.current)warm.current.intensity=decorations*1.6
+    if(root.current)root.current.userData={awakened,reactionComplete:!awakened||awakeningLevel(awakened,startedAt,now,4,reduced)===1,festive}
+    if(awakened&&awakeningLevel(true,startedAt,now,4,reduced)<1)invalidate()
+  },-1)
+  return <group name="living-art-town" ref={root}>
+    <ambientLight ref={ambient} color="#a6c4ee" intensity={.55}/>
+    <directionalLight ref={moon} position={[-5,10,7]} color="#c7dcff" intensity={2.3} castShadow shadow-mapSize={[2048,2048]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-normalBias={.04}/>
+    <directionalLight position={[5,5,-6]} color="#8ea8d7" intensity={1.35}/>
+    <directionalLight ref={warm} position={[3,6,9]} color="#ffd5a1" intensity={0}/>
+    <ArtTown festive={festive} islands={festive} lighting={lighting}/>
+    <WinterAtmosphere celebration={celebration}/>
+    <ArtCelebration source={celebration}/>
+    {active&&<mesh name="selection-feedback" position={artSecretPosition(active)} userData={{pickThrough:true}} raycast={()=>{}}>
+      <sphereGeometry args={[.21,16,12]}/><meshBasicMaterial color="#ffd896" transparent opacity={.3} wireframe depthWrite={false}/>
+    </mesh>}
+  </group>
+}

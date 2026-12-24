@@ -1,0 +1,534 @@
+[
+  {
+    "settings": {
+      "view": 0,
+      "object": "town",
+      "active": true,
+      "festive": true,
+      "islands": true
+    },
+    "secretCount": 7,
+    "unique": 7,
+    "bindingsMatch": true,
+    "found": [
+      {
+        "id": "woodpile",
+        "point": [
+          -1.9299999999999997,
+          0.2093,
+          -3.234
+        ],
+        "expected": [
+          -1.9299999999999997,
+          0.2093,
+          -3.234
+        ],
+        "distance": 0
+      },
+      {
+        "id": "weathercock",
+        "point": [
+          -1.6099999999999999,
+          2.821,
+          -2.17
+        ],
+        "expected": [
+          -1.6099999999999999,
+          2.821,
+          -2.17
+        ],
+        "distance": 0
+      },
+      {
+        "id": "bakery-bell",
+        "point": [
+          -3.651,
+          0.957,
+          1.835
+        ],
+        "expected": [
+          -3.651,
+          0.957,
+          1.835
+        ],
+        "distance": 0
+      },
+      {
+        "id": "tree-plug",
+        "point": [
+          0.75,
+          0.1508,
+          -1.5176
+        ],
+        "expected": [
+          0.75,
+          0.1508,
+          -1.5176
+        ],
+        "distance": 0
+      },
+      {
+        "id": "frozen-bell",
+        "point": [
+          3.85,
+          0.29,
+          -1.55
+        ],
+        "expected": [
+          3.85,
+          0.29,
+          -1.55
+        ],
+        "distance": 0
+      },
+      {
+        "id": "mitten",
+        "point": [
+          2.0300000000000002,
+          0.2,
+          -3.8
+        ],
+        "expected": [
+          2.0300000000000002,
+          0.2,
+          -3.8
+        ],
+        "distance": 0
+      },
+      {
+        "id": "lamp-switch",
+        "point": [
+          0.55,
+          0.6400000000000001,
+          3.378
+        ],
+        "expected": [
+          0.55,
+          0.6400000000000001,
+          3.378
+        ],
+        "distance": 0
+      }
+    ],
+    "bounds": {
+      "min": [
+        -7.82,
+        -1.850000023841858,
+        -8.19
+      ],
+      "max": [
+        8.02,
+        4.7424097706794734,
+        6.31165424563802
+      ]
+    },
+    "render": {
+      "frame": 14,
+      "calls": 2140,
+      "triangles": 570778,
+      "points": 0,
+      "lines": 0,
+      "geometries": 562,
+      "textures": 5
+    }
+  },
+  {
+    "settings": {
+      "view": 1,
+      "object": "town",
+      "active": true,
+      "festive": true,
+      "islands": true
+    },
+    "secretCount": 7,
+    "unique": 7,
+    "bindingsMatch": true,
+    "found": [
+      {
+        "id": "woodpile",
+        "point": [
+          -1.9299999999999997,
+          0.2093,
+          -3.234
+        ],
+        "expected": [
+          -1.9299999999999997,
+          0.2093,
+          -3.234
+        ],
+        "distance": 0
+      },
+      {
+        "id": "weathercock",
+        "point": [
+          -1.6099999999999999,
+          2.821,
+          -2.17
+        ],
+        "expected": [
+          -1.6099999999999999,
+          2.821,
+          -2.17
+        ],
+        "distance": 0
+      },
+      {
+        "id": "bakery-bell",
+        "point": [
+          -3.651,
+          0.957,
+          1.835
+        ],
+        "expected": [
+          -3.651,
+          0.957,
+          1.835
+        ],
+        "distance": 0
+      },
+      {
+        "id": "tree-plug",
+        "point": [
+          0.75,
+          0.1508,
+          -1.5176
+        ],
+        "expected": [
+          0.75,
+          0.1508,
+          -1.5176
+        ],
+        "distance": 0
+      },
+      {
+        "id": "frozen-bell",
+        "point": [
+          3.85,
+          0.29,
+          -1.55
+        ],
+        "expected": [
+          3.85,
+          0.29,
+          -1.55
+        ],
+        "distance": 0
+      },
+      {
+        "id": "mitten",
+        "point": [
+          2.0300000000000002,
+          0.2,
+          -3.8
+        ],
+        "expected": [
+          2.0300000000000002,
+          0.2,
+          -3.8
+        ],
+        "distance": 0
+      },
+      {
+        "id": "lamp-switch",
+        "point": [
+          0.55,
+          0.6400000000000001,
+          3.378
+        ],
+        "expected": [
+          0.55,
+          0.6400000000000001,
+          3.378
+        ],
+        "distance": 0
+      }
+    ],
+    "bounds": {
+      "min": [
+        -7.82,
+        -1.850000023841858,
+        -8.19
+      ],
+      "max": [
+        8.02,
+        4.7424097706794734,
+        6.31165424563802
+      ]
+    },
+    "render": {
+      "frame": 15,
+      "calls": 2140,
+      "triangles": 570778,
+      "points": 0,
+      "lines": 0,
+      "geometries": 562,
+      "textures": 5
+    }
+  },
+  {
+    "settings": {
+      "view": 2,
+      "object": "town",
+      "active": true,
+      "festive": true,
+      "islands": true
+    },
+    "secretCount": 7,
+    "unique": 7,
+    "bindingsMatch": true,
+    "found": [
+      {
+        "id": "woodpile",
+        "point": [
+          -1.9299999999999997,
+          0.2093,
+          -3.234
+        ],
+        "expected": [
+          -1.9299999999999997,
+          0.2093,
+          -3.234
+        ],
+        "distance": 0
+      },
+      {
+        "id": "weathercock",
+        "point": [
+          -1.6099999999999999,
+          2.821,
+          -2.17
+        ],
+        "expected": [
+          -1.6099999999999999,
+          2.821,
+          -2.17
+        ],
+        "distance": 0
+      },
+      {
+        "id": "bakery-bell",
+        "point": [
+          -3.651,
+          0.957,
+          1.835
+        ],
+        "expected": [
+          -3.651,
+          0.957,
+          1.835
+        ],
+        "distance": 0
+      },
+      {
+        "id": "tree-plug",
+        "point": [
+          0.75,
+          0.1508,
+          -1.5176
+        ],
+        "expected": [
+          0.75,
+          0.1508,
+          -1.5176
+        ],
+        "distance": 0
+      },
+      {
+        "id": "frozen-bell",
+        "point": [
+          3.85,
+          0.29,
+          -1.55
+        ],
+        "expected": [
+          3.85,
+          0.29,
+          -1.55
+        ],
+        "distance": 0
+      },
+      {
+        "id": "mitten",
+        "point": [
+          2.0300000000000002,
+          0.2,
+          -3.8
+        ],
+        "expected": [
+          2.0300000000000002,
+          0.2,
+          -3.8
+        ],
+        "distance": 0
+      },
+      {
+        "id": "lamp-switch",
+        "point": [
+          0.55,
+          0.6400000000000001,
+          3.378
+        ],
+        "expected": [
+          0.55,
+          0.6400000000000001,
+          3.378
+        ],
+        "distance": 0
+      }
+    ],
+    "bounds": {
+      "min": [
+        -7.82,
+        -1.850000023841858,
+        -8.19
+      ],
+      "max": [
+        8.02,
+        4.7424097706794734,
+        6.31165424563802
+      ]
+    },
+    "render": {
+      "frame": 16,
+      "calls": 2140,
+      "triangles": 570778,
+      "points": 0,
+      "lines": 0,
+      "geometries": 562,
+      "textures": 5
+    }
+  },
+  {
+    "settings": {
+      "view": 3,
+      "object": "town",
+      "active": true,
+      "festive": true,
+      "islands": true
+    },
+    "secretCount": 7,
+    "unique": 7,
+    "bindingsMatch": true,
+    "found": [
+      {
+        "id": "woodpile",
+        "point": [
+          -1.9299999999999997,
+          0.2093,
+          -3.234
+        ],
+        "expected": [
+          -1.9299999999999997,
+          0.2093,
+          -3.234
+        ],
+        "distance": 0
+      },
+      {
+        "id": "weathercock",
+        "point": [
+          -1.6099999999999999,
+          2.821,
+          -2.17
+        ],
+        "expected": [
+          -1.6099999999999999,
+          2.821,
+          -2.17
+        ],
+        "distance": 0
+      },
+      {
+        "id": "bakery-bell",
+        "point": [
+          -3.651,
+          0.957,
+          1.835
+        ],
+        "expected": [
+          -3.651,
+          0.957,
+          1.835
+        ],
+        "distance": 0
+      },
+      {
+        "id": "tree-plug",
+        "point": [
+          0.75,
+          0.1508,
+          -1.5176
+        ],
+        "expected": [
+          0.75,
+          0.1508,
+          -1.5176
+        ],
+        "distance": 0
+      },
+      {
+        "id": "frozen-bell",
+        "point": [
+          3.85,
+          0.29,
+          -1.55
+        ],
+        "expected": [
+          3.85,
+          0.29,
+          -1.55
+        ],
+        "distance": 0
+      },
+      {
+        "id": "mitten",
+        "point": [
+          2.0300000000000002,
+          0.2,
+          -3.8
+        ],
+        "expected": [
+          2.0300000000000002,
+          0.2,
+          -3.8
+        ],
+        "distance": 0
+      },
+      {
+        "id": "lamp-switch",
+        "point": [
+          0.55,
+          0.6400000000000001,
+          3.378
+        ],
+        "expected": [
+          0.55,
+          0.6400000000000001,
+          3.378
+        ],
+        "distance": 0
+      }
+    ],
+    "bounds": {
+      "min": [
+        -7.82,
+        -1.850000023841858,
+        -8.19
+      ],
+      "max": [
+        8.02,
+        4.7424097706794734,
+        6.31165424563802
+      ]
+    },
+    "render": {
+      "frame": 17,
+      "calls": 2140,
+      "triangles": 570778,
+      "points": 0,
+      "lines": 0,
+      "geometries": 562,
+      "textures": 5
+    }
+  }
+]

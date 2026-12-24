@@ -1,0 +1,27 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+  "viewport": [
+    1728,
+    940
+  ],
+  "canvas": {
+    "width": 1403,
+    "height": 830,
+    "top": 65,
+    "left": 0
+  },
+  "dpr": 2,
+  "settings": {
+    "mode": "house",
+    "view": 0,
+    "festive": true
+  },
+  "hidden": false,
+  "calls": 324,
+  "triangles": 197156,
+  "geometries": 186,
+  "textures": 4,
+  "renderedFrames": 0,
+  "rafMedianMs": 8.300000000017462,
+  "rafP95Ms": 8.89999999999418
+}

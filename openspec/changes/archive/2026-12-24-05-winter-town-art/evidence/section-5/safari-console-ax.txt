@@ -1,0 +1,123 @@
+Window: "Оживи зимний город", App: Safari.
+0 standard window Оживи зимний город, ID: SafariWindow?IsSecure=false&UUID=0A32D323-0230-41AE-8418-39A00E348900, Secondary Actions: Raise
+	1 split group
+		2 tab group
+			3 scroll area
+				4 HTML content inspector-resource:///Main.html
+					5 button Close
+					6 button Dock to left of window
+					7 button Dock to right of window
+					8 button Detach into separate window
+					9 button Start element selection (⇧⌘C)
+					10 button Device Settings
+					11 button Click to show 1 warning in the Console
+					12 tab group (selectable)
+						13 tab (selectable) Elements
+						14 tab (selected) Console
+						15 tab (selectable) Sources
+						16 tab (selectable) Network
+						17 tab (selectable) Timelines
+						18 tab (selectable) Storage
+						19 tab (selectable) Graphics
+						20 tab (selectable) Layers
+						21 tab (selectable) Audit
+						22 tab (selectable) Search (⇧⌘F)
+						23 tab (selectable) Settings (⌘,)
+					24 container Console
+						25 search text field (settable)
+						26 button (disabled) Find Previous (⇧⌘G)
+						27 button (disabled) Find Next (⌘G)
+						28 text All
+						29 text Evaluations
+						30 text Errors
+						31 text Warnings
+						32 text Logs
+						33 button Other filter options…
+						34 tickbox (settable, integer) Emulate User Gesture, Help: Run console commands as if inside a user gesture, Value: 0
+						35 button Run Console Snippet…
+						36 button Collect garbage
+						37 button Clear log (⌘K or ⌃L)
+						38 container
+							39 text Console cleared at 22:26:07
+							40 image
+							41 container
+								42 image
+									43 image
+									44 image
+								45 text L  —
+								46 link index-BwVrXI_O.js:9:53100, Help: http://127.0.0.1:4173/happy-new-year/assets/index-BwVrXI_O.js:9:53100, Value: 127.0.0.1:4173/happy-new-year/assets/index-BwVrXI_O.js
+							47 text THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+					48 text entry area (settable) Console prompt, Value: [text entry area: Console prompt]
+					49 container
+			50 scroll area
+				51 HTML content Description: Оживи зимний город, URL: 127.0.0.1:4173/happy-new-year/
+					52 container
+						53 text ЗИМНЯЯ ОТКРЫТКА
+						54 heading Оживи зимний город, Value: 1
+							55 text Оживи зимний город
+						56 container О зимнем городе
+							57 text ТАМ, ГДЕ НАЧИНАЕТСЯ ВОЛШЕБСТВО
+							58 text У каждого дома есть маленькая тайна.
+						59 container Исследование зимнего острова
+							60 container Обзор зимнего города
+								61 text Для просмотра острова нужен браузер с поддержкой WebGL.
+							62 container Управление и находки
+								63 heading Присмотритесь, Value: 2
+									64 text Присмотритесь
+								65 text У фонаря возле входной арки есть выключатель. Попробуйте разбудить город.
+								66 description list
+									67 text МЫШЬ
+									68 container
+										69 text Тяните — обзор Колесо — масштаб
+									70 text КЛАВИАТУРА
+									71 container
+										72 text Tab — фокус на острове ← → — вращение ↑ ↓ — наклон + / − — масштаб
+									73 text КАСАНИЕ
+									74 container
+										75 text Один палец — обзор Два — масштаб
+								76 container Найдено секретов
+									77 text 0  из 7
+								78 text В этой версии доступен один секрет
+								79 toggle button Звук: включён, Value: on
+								80 text Демонстрация прототипа
+								81 button Показать прототип финала
+								82 text Присмотритесь к выключателю на фонаре у входной арки.
+				83 scroll bar (settable, float) 0
+	84 image WindowControlShadowView._shadowImageView
+	85 toolbar
+		86 container Secondary Actions: Move next, Remove from toolbar
+			87 button Description: show sidebar, Help: Show sidebar, ID: SidebarButton
+			88 menu button Description: Tab Group picker, ID: TabGroupPickerButton?TabGroup=
+		89 container BackForwardSegmentedControl
+			90 button Description: Go back, Help: Show the previous page, ID: BackButton
+			91 button (disabled) Description: Go forward, Help: Show the next page, ID: ForwardButton
+		92 button Description: 7. Video, Secondary Actions: Move previous, Move next, Remove from toolbar
+		93 container Secondary Actions: Move previous, Move next, Remove from toolbar
+			94 button Page Menu, ID: AssistantButton
+			95 button Add page to Reading List, ID: OneStepBookmarkingButton
+			96 text field (settable) Description: smart search field, Value: 127.0.0.1:4173/happy-new-year/, ID: WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD
+			97 button Translation Available, ID: TranslationButton
+			98 button Reload this page, ID: ReloadButton
+		99 button Description: Share, ID: ShareButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+		100 button Description: New Tab, ID: NewTabButton, Secondary Actions: Move previous, Move next, Remove from toolbar
+		101 button Description: Tab Overview, ID: TabOverviewButton, Secondary Actions: Move previous, Remove from toolbar
+	102 tab group Description: Tab bar, 2 tabs, ID: TabBar?isSeparate=false
+		103 tab Start Page, Value: off, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=false, Secondary Actions: close tab
+			104 image Description: favourite, ID: FaviconImageView
+			105 text Value: Start Page, ID: UnifiedTabBarButton._titleTextField
+		106 tab Оживи зимний город, Help: To interact with the items in this button, press Control-Option-Shift-Down Arrow., Value: on, ID: TabBarTab?isPinned=false&isNarrow=false&isActive=true, Secondary Actions: close tab
+			107 image FaviconImageView
+			108 text Value: Оживи зимний город, ID: UnifiedTabBarButton._titleTextField
+	109 close button
+	110 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	111 minimise button
+112 menu bar
+	113 Safari
+	114 File
+	115 Edit
+	116 View, ID: SafariViewMenu
+	117 History
+	118 Bookmarks, ID: SafariBookmarksMenu
+	119 Develop
+	120 Window, ID: SafariWindowMenu
+	121 Help, ID: SafariHelpMenu

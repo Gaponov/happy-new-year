@@ -1,0 +1,59 @@
+Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36
+PASS запуск production и WebGL2
+PASS JS, CSS, SVG, WAV и лицензия: локально, HTTP 200
+PASS запуск, пропуск, возврат, 0/7 и поздравление
+PASS ошибки JavaScript отсутствуют при работе и удалении страницы
+Ошибки: []
+Ресурсы:
+[
+  {
+    "url": "http://127.0.0.1:4173/happy-new-year/assets/index-BwVrXI_O.js",
+    "status": 200,
+    "type": "text/javascript",
+    "bytes": 1274270
+  },
+  {
+    "url": "http://127.0.0.1:4173/happy-new-year/assets/index-BmVHQ2Iq.css",
+    "status": 200,
+    "type": "text/css",
+    "bytes": 4718
+  },
+  {
+    "url": "http://127.0.0.1:4173/happy-new-year/snowflake.svg",
+    "status": 200,
+    "type": "image/svg+xml",
+    "bytes": 237
+  },
+  {
+    "url": "http://127.0.0.1:4173/happy-new-year/audio/lamp-switch.wav",
+    "status": 200,
+    "type": "audio/x-wav",
+    "bytes": 109390
+  },
+  {
+    "url": "http://127.0.0.1:4173/happy-new-year/audio/Kenney-LICENSE.txt",
+    "status": 200,
+    "type": "text/plain",
+    "bytes": 553
+  },
+  {
+    "observedRequests": [
+      {
+        "url": "http://127.0.0.1:4173/happy-new-year/assets/index-BwVrXI_O.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:4173/happy-new-year/assets/index-BmVHQ2Iq.css",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:4173/happy-new-year/snowflake.svg",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:4173/happy-new-year/audio/lamp-switch.wav",
+        "status": 200
+      }
+    ]
+  }
+]

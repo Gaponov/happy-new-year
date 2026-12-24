@@ -1,0 +1,303 @@
+Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36
+PASS 04: измерения, 6 циклов и стабильные ресурсы
+PASS повторное монтирование StrictMode и демонстрация
+PASS 05: измерения, 6 циклов и стабильные ресурсы
+PASS ошибки JavaScript отсутствуют
+Ошибки: []
+Метрики:
+[
+  {
+    "scene": "04",
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      850
+    ],
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+    "shadows": false
+  },
+  {
+    "scene": "04",
+    "label": "исследование",
+    "canvas": [
+      720,
+      850
+    ],
+    "dpr": 2,
+    "renderedFrames": 0,
+    "rafSamples": 143,
+    "rafMedian": 8.300000000000182,
+    "rafP95": 9.199999999999818,
+    "renderIntervalMedian": null,
+    "renderIntervalP95": null,
+    "renderCpuMedian": null,
+    "renderCpuP95": null,
+    "calls": 66,
+    "triangles": 2256,
+    "geometries": 66,
+    "textures": 2
+  },
+  {
+    "scene": "04",
+    "label": "кульминация",
+    "canvas": [
+      720,
+      850
+    ],
+    "dpr": 2,
+    "renderedFrames": 144,
+    "rafSamples": 143,
+    "rafMedian": 8.300000000001091,
+    "rafP95": 8.5,
+    "renderIntervalMedian": 8.300000190734863,
+    "renderIntervalP95": 8.800000190734863,
+    "renderCpuMedian": 1.3000001907348633,
+    "renderCpuP95": 1.9000000953674316,
+    "calls": 356,
+    "triangles": 27336,
+    "geometries": 356,
+    "textures": 2
+  },
+  {
+    "scene": "04",
+    "label": "праздничное исследование",
+    "canvas": [
+      720,
+      850
+    ],
+    "dpr": 2,
+    "renderedFrames": 1,
+    "rafSamples": 144,
+    "rafMedian": 8.300000000001091,
+    "rafP95": 8.800000000001091,
+    "renderIntervalMedian": null,
+    "renderIntervalP95": null,
+    "renderCpuMedian": 0.9000000953674316,
+    "renderCpuP95": 0.9000000953674316,
+    "calls": 356,
+    "triangles": 27336,
+    "geometries": 356,
+    "textures": 2
+  },
+  {
+    "scene": "04",
+    "label": "ресурсы после прогрева и 6 циклов",
+    "before": {
+      "geometries": 356,
+      "textures": 2
+    },
+    "cycles": [
+      {
+        "geometries": 356,
+        "textures": 2
+      },
+      {
+        "geometries": 356,
+        "textures": 2
+      },
+      {
+        "geometries": 356,
+        "textures": 2
+      },
+      {
+        "geometries": 356,
+        "textures": 2
+      },
+      {
+        "geometries": 356,
+        "textures": 2
+      },
+      {
+        "geometries": 356,
+        "textures": 2
+      }
+    ],
+    "after": {
+      "geometries": 356,
+      "textures": 2
+    }
+  },
+  {
+    "scene": "04",
+    "label": "возврат после циклов",
+    "canvas": [
+      720,
+      850
+    ],
+    "dpr": 2,
+    "renderedFrames": 0,
+    "rafSamples": 143,
+    "rafMedian": 8.299999999999272,
+    "rafP95": 9.099999999998545,
+    "renderIntervalMedian": null,
+    "renderIntervalP95": null,
+    "renderCpuMedian": null,
+    "renderCpuP95": null,
+    "calls": 66,
+    "triangles": 2256,
+    "geometries": 356,
+    "textures": 2
+  },
+  {
+    "scene": "05",
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      850
+    ],
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+    "shadows": true
+  },
+  {
+    "scene": "05",
+    "label": "исследование",
+    "canvas": [
+      720,
+      850
+    ],
+    "dpr": 2,
+    "renderedFrames": 29,
+    "rafSamples": 144,
+    "rafMedian": 8.300000000000182,
+    "rafP95": 8.400000000000091,
+    "renderIntervalMedian": 41.700000047683716,
+    "renderIntervalP95": 42,
+    "renderCpuMedian": 6.200000047683716,
+    "renderCpuP95": 8.599999904632568,
+    "calls": 1861,
+    "triangles": 475644,
+    "geometries": 601,
+    "textures": 7
+  },
+  {
+    "scene": "05",
+    "label": "кульминация",
+    "canvas": [
+      720,
+      850
+    ],
+    "dpr": 2,
+    "renderedFrames": 144,
+    "rafSamples": 143,
+    "rafMedian": 8.300000000001091,
+    "rafP95": 9.299999999999272,
+    "renderIntervalMedian": 8.299999952316284,
+    "renderIntervalP95": 9.299999952316284,
+    "renderCpuMedian": 4.5,
+    "renderCpuP95": 4.799999952316284,
+    "calls": 2465,
+    "triangles": 608442,
+    "geometries": 805,
+    "textures": 13
+  },
+  {
+    "scene": "05",
+    "label": "праздничное исследование",
+    "canvas": [
+      720,
+      850
+    ],
+    "dpr": 2,
+    "renderedFrames": 29,
+    "rafSamples": 144,
+    "rafMedian": 8.300000000001091,
+    "rafP95": 9.299999999999272,
+    "renderIntervalMedian": 42.40000009536743,
+    "renderIntervalP95": 49.60000014305115,
+    "renderCpuMedian": 7.1000001430511475,
+    "renderCpuP95": 8,
+    "calls": 2465,
+    "triangles": 608442,
+    "geometries": 805,
+    "textures": 13
+  },
+  {
+    "scene": "05",
+    "label": "ресурсы после прогрева и 6 циклов",
+    "before": {
+      "geometries": 760,
+      "textures": 13
+    },
+    "cycles": [
+      {
+        "geometries": 760,
+        "textures": 13
+      },
+      {
+        "geometries": 760,
+        "textures": 13
+      },
+      {
+        "geometries": 760,
+        "textures": 13
+      },
+      {
+        "geometries": 760,
+        "textures": 13
+      },
+      {
+        "geometries": 760,
+        "textures": 13
+      },
+      {
+        "geometries": 760,
+        "textures": 13
+      }
+    ],
+    "after": {
+      "geometries": 760,
+      "textures": 13
+    }
+  },
+  {
+    "scene": "05",
+    "label": "возврат после циклов",
+    "canvas": [
+      720,
+      850
+    ],
+    "dpr": 2,
+    "renderedFrames": 28,
+    "rafSamples": 143,
+    "rafMedian": 8.30000000000291,
+    "rafP95": 8.69999999999709,
+    "renderIntervalMedian": 41.69999980926514,
+    "renderIntervalP95": 48.89999985694885,
+    "renderCpuMedian": 6.200000047683716,
+    "renderCpuP95": 8.300000190734863,
+    "calls": 1861,
+    "triangles": 475644,
+    "geometries": 760,
+    "textures": 13
+  },
+  {
+    "scene": "05",
+    "label": "reduced-motion: статичная сцена",
+    "canvas": [
+      720,
+      850
+    ],
+    "dpr": 2,
+    "renderedFrames": 0,
+    "rafSamples": 144,
+    "rafMedian": 8.299999999999272,
+    "rafP95": 9,
+    "renderIntervalMedian": null,
+    "renderIntervalP95": null,
+    "renderCpuMedian": null,
+    "renderCpuP95": null,
+    "calls": 1860,
+    "triangles": 475644,
+    "geometries": 760,
+    "textures": 13
+  },
+  {
+    "scene": "05",
+    "label": "размонтирование",
+    "memory": {
+      "geometries": 0,
+      "textures": 0
+    },
+    "framesAfterUnmount": 0
+  }
+]

@@ -9,7 +9,7 @@ export function pickDetail(raycaster: Raycaster, point: Vector2, camera: Camera,
   const hits = raycaster.intersectObjects(scene.children, true).filter(hit => {
     if (!(hit.object instanceof Mesh)) return false
     let object: Object3D | null = hit.object
-    while (object) { if (!object.visible) return false; object = object.parent }
+    while (object) { if (!object.visible || object.userData.pickThrough === true) return false; object = object.parent }
     return true
   }).map(hit => {
     let object: Object3D | null = hit.object

@@ -3,10 +3,18 @@ import { createRoot } from 'react-dom/client'
 import { _roots } from '@react-three/fiber'
 import { Vector2 } from 'three'
 import { pickDetail } from '../../src/features/explore-island/model/picking'
-import { App } from '../../src/app/ui/App'
+import { GreetingPage } from '../../src/pages/greeting'
+import { WinterTown } from '../../src/entities/winter-town'
+// Историческая геометрия 04 для сохранённых baseline-сценариев. Художественные проверки — art-live / art-finale.
+const legacyScene={town:WinterTown,framing:{width:15,height:12,target:[0,.65,0] as [number,number,number]},finaleView:null}
+function App(){return <GreetingPage scene={legacyScene}/>}
 import '../../src/app/styles/index.css'
 const root=createRoot(document.getElementById('root')!)
 const options = new URLSearchParams(location.search)
+if(options.has('perf')){
+ const native=window.localStorage,key='happy-new-year:baseline-test'
+ Object.defineProperty(window,'localStorage',{configurable:true,get:()=>({getItem:()=>native.getItem(key),setItem:(_key:string,value:string)=>native.setItem(key,value),removeItem:()=>native.removeItem(key)})})
+}
 if (options.has('denied')) Object.defineProperty(window, 'localStorage', { get() { throw new Error('test: denied') } })
 if (options.has('motion')) {
   const original = window.matchMedia.bind(window)

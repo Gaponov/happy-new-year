@@ -1,0 +1,20 @@
+The following is a diff from the previous accessibility tree for Window: "Проверка production под базовым путём" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 323-355
+~					317 button Проверить production
+~					322 text Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.2 Safari/605.1.15
+PASS запуск production и WebGL2
+PASS JS, CSS, SVG, WAV и лицензия: локально, HTTP 200
+PASS запуск, пропуск, возврат, 0/7 и поздравление
+PASS ошибки JavaScript отсутствуют при работе и удалении страницы
+Ошибки: []
+Ресурсы:
+[
+  {
+    "url": "http://127.0.0.1:4173/happy-new-year/assets/index-BwVrXI_O.js",
+    "status": 200,
+    "type": "text/javascript",
+    "bytes": 1274270
+  },
+  {
+    "url
++				323 scroll bar (settable, float) 0

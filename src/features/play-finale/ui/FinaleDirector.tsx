@@ -1,10 +1,11 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Spherical, Vector3 } from 'three'
-import type { SceneCameraPort, CameraPose } from '../../../shared/lib/scene-camera'
+import type { SceneCameraPort, CameraPose, FinaleView } from '../../../shared/lib/scene-camera'
+import { finaleCameraPose } from '../model/camera'
 import type { Finale } from '../model/finale'
 
-export function FinaleDirector({ finale, port, origin }: { finale: Finale; port: RefObject<SceneCameraPort | null>; origin: RefObject<CameraPose | null> }) {
+export function FinaleDirector({ finale, port, origin, view }: { view?:FinaleView;finale: Finale; port: RefObject<SceneCameraPort | null>; origin: RefObject<CameraPose | null> }) {
   const { invalidate, size } = useThree()
   const applied = useRef(-1)
   useEffect(() => {
@@ -23,12 +24,14 @@ export function FinaleDirector({ finale, port, origin }: { finale: Finale; port:
     finale.tick(performance.now())
     const next = finale.getSnapshot(), visual = finale.visual.current
     if (next.mode === 'playing' || applied.current !== next.run) {
+      if(view){control.apply(finaleCameraPose(start,view,visual.reduced?1:visual.camera,size.width,size.height))}else{
       const a = new Spherical().setFromVector3(new Vector3(...start.position).sub(new Vector3(...start.target)))
       const b = new Spherical().setFromVector3(new Vector3(11, 10, 14).sub(new Vector3(...start.target)))
       const t = visual.reduced ? 1 : visual.camera
       const angle = Math.atan2(Math.sin(b.theta - a.theta), Math.cos(b.theta - a.theta))
       const position = new Vector3().setFromSpherical(new Spherical(a.radius + (b.radius - a.radius) * t, a.phi + (b.phi - a.phi) * t, a.theta + angle * t)).add(new Vector3(...start.target))
       control.apply({ position: position.toArray(), target: start.target, zoom: start.zoom + (0.62 - start.zoom) * t })
+      }
       if (next.mode === 'festive') { applied.current = next.run; control.lock(false) }
     }
     if (next.mode === 'playing' && !document.hidden) invalidate()

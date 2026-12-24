@@ -1,0 +1,24 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Euler, Object3D, Vector3 } from 'three'
+import { artLayout, artAnchors, artSecretBindings, artSecretPosition, type ArtLayout, type ArtObjectId } from './art-layout.ts'
+import { secrets, type Point } from './layout.ts'
+
+test('семь прежних SecretId сохраняются, каждая привязка существует', () => {
+  assert.deepEqual(artSecretBindings.map(x => x.id).sort(), secrets.map(x => x.id).sort())
+  assert.equal(new Set(artSecretBindings.map(x => x.id)).size, 7)
+  for (const binding of artSecretBindings) assert.ok((artAnchors[binding.parent] as Record<string, Point>)[binding.anchor])
+})
+test('детали следуют переносу, повороту и масштабу родителя как реальная иерархия Three.js', () => {
+  for (const parent of Object.keys(artLayout) as ArtObjectId[]) {
+    const layout: ArtLayout = { ...artLayout, [parent]: { position: [8, 2, -5], rotation: 1.13, scale: [.73, 1.15, .86] } }
+    for (const binding of artSecretBindings.filter(x => x.parent === parent)) {
+      const object = new Object3D(); object.position.fromArray(layout[parent].position); object.scale.fromArray(layout[parent].scale)
+      object.setRotationFromEuler(new Euler(0, layout[parent].rotation, 0)); object.updateMatrixWorld(true)
+      const local = (artAnchors[parent] as Record<string, Point>)[binding.anchor]
+      const expected = object.localToWorld(new Vector3(...local))
+      assert.ok(expected.distanceTo(new Vector3(...artSecretPosition(binding.id, layout))) < 1e-10, `${binding.id} потерял родителя`)
+      for (const other of artSecretBindings.filter(x => x.parent !== parent)) assert.deepEqual(artSecretPosition(other.id, layout), artSecretPosition(other.id))
+    }
+  }
+})

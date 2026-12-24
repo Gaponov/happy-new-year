@@ -1,0 +1,34 @@
+[
+  {
+    "object": "town",
+    "active": false,
+    "lowestY": 0.2800000008940697,
+    "waterY": 0.2199999988079071,
+    "clearance": 0.060000002086162574,
+    "bindings": true
+  },
+  {
+    "object": "town",
+    "active": true,
+    "lowestY": 0.2800000008940697,
+    "waterY": 0.2199999988079071,
+    "clearance": 0.060000002086162574,
+    "bindings": true
+  },
+  {
+    "object": "frozen-bell",
+    "active": false,
+    "lowestY": 0.2800000008940697,
+    "waterY": 0.22,
+    "clearance": 0.06000000089406968,
+    "bindings": false
+  },
+  {
+    "object": "frozen-bell",
+    "active": true,
+    "lowestY": 0.2800000008940697,
+    "waterY": 0.22,
+    "clearance": 0.06000000089406968,
+    "bindings": false
+  }
+]

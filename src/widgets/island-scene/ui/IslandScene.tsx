@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { PCFShadowMap } from 'three'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { createAwakening } from '../../../features/awaken-secret'
 import { createSwitchAudio } from '../../../shared/lib/audio'
 import { Canvas } from '@react-three/fiber'
-import { WinterTown, secrets, type SecretId } from '../../../entities/winter-town'
+import { LivingArtTown, artFraming, artFinaleView, artSecretPosition, secrets, type SecretId, type TownViewProps } from '../../../entities/winter-town'
 import { createFinale, FinaleDirector } from '../../../features/play-finale'
-import type { SceneCameraPort, CameraPose } from '../../../shared/lib/scene-camera'
+import type { SceneCameraPort, CameraPose, FinaleView } from '../../../shared/lib/scene-camera'
 import { ExplorationControls } from '../../../features/explore-island'
 
-export function IslandScene() {
+export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,finaleView=artFinaleView}:{town?:ComponentType<TownViewProps>;finaleView?:FinaleView|null;framing?:{width:number;height:number;target:[number,number,number]}}={}) {
   const [awakening] = useState(() => createAwakening(() => window.localStorage))
   const { progress, startedAt, status } = useSyncExternalStore(awakening.subscribe, awakening.getSnapshot)
   const [finale] = useState(createFinale)
@@ -29,7 +30,7 @@ export function IslandScene() {
     if (finale.getSnapshot().mode !== 'exploring' || !port.current) return
     origin.current = port.current.capture(); port.current.lock(true)
     setSettled(true); setActive(null); setSelection(null)
-    finale.start(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    finale.start(window.matchMedia('(prefers-reduced-motion: reduce)').matches,finaleView?artSecretPosition('lamp-switch'):undefined)
   }
   const returnToExploration = () => {
     if (!finale.reset()) return
@@ -78,10 +79,10 @@ export function IslandScene() {
       onBlur={() => setKeyboardFocus(false)}
       onKeyDown={event => { if (event.key !== 'Tab') setKeyboardFocus(true) }}>
       <span className="keyboard-focus-hint" aria-hidden="true">Управление камерой · стрелки и + / −</span>
-      <Canvas orthographic camera={{ position: [9, 8, 12], near: 0.1, far: 100, zoom: 1 }} frameloop="demand" dpr={[1, 2]} fallback={<p>Для просмотра острова нужен браузер с поддержкой WebGL.</p>}>
-        <WinterTown active={active} awakened={awakened} startedAt={settled ? null : startedAt} celebration={finale.visual} />
-        <ExplorationControls region={region} onSelect={select} blocked={mode === 'playing'} festive={mode === 'festive'} port={port} />
-        <FinaleDirector finale={finale} port={port} origin={origin} />
+      <Canvas shadows={finaleView?{type:PCFShadowMap}:false} orthographic camera={{ position: [9, 8, 12], near: 0.1, far: 100, zoom: 1 }} frameloop="demand" dpr={[1, 2]} fallback={<p>Для просмотра острова нужен браузер с поддержкой WebGL.</p>}>
+        <TownView active={active} awakened={awakened} startedAt={settled ? null : startedAt} celebration={finale.visual} />
+        <ExplorationControls region={region} onSelect={select} blocked={mode === 'playing'} festive={mode === 'festive'} port={port} framing={framing} />
+        <FinaleDirector finale={finale} port={port} origin={origin} view={finaleView??undefined} />
       </Canvas>
       {mode === 'festive' && <div className="finale-greeting" role="region" aria-label="Новогоднее поздравление">
         <p>Даже маленький огонёк способен разбудить целый мир.</p>
@@ -92,7 +93,7 @@ export function IslandScene() {
     <aside className="exploration-sidebar" aria-label="Управление и находки">
       <div id="camera-help" className="controls-help">
         <h2>Присмотритесь</h2>
-        <p>{mode === 'playing' ? 'Город поднимается к звёздам. Управление вернётся после превращения.' : mode === 'festive' ? 'Праздничный мир открыт для исследования.' : awakened ? 'Огоньки проснулись. Продолжайте рассматривать город.' : 'У первого огонька есть выключатель. Попробуйте разбудить город.'}</p>
+        <p>{mode === 'playing' ? 'Город поднимается к звёздам. Управление вернётся после превращения.' : mode === 'festive' ? 'Праздничный мир открыт для исследования.' : awakened ? 'Огоньки проснулись. Продолжайте рассматривать город.' : 'У фонаря возле входной арки есть выключатель. Попробуйте разбудить город.'}</p>
         <dl>
           <div><dt>Мышь</dt><dd>Тяните — обзор<br />Колесо — масштаб</dd></div>
           <div><dt>Клавиатура</dt><dd>Tab — фокус на острове<br />← → — вращение<br />↑ ↓ — наклон<br />+ / − — масштаб</dd></div>
@@ -110,7 +111,7 @@ export function IslandScene() {
         <p role="status" aria-live="polite">{phase}</p>
       </div>
       {status && <p className="storage-status" role="status">{status}</p>}
-      <p className="selection" aria-live="polite" aria-atomic="true" key={selection?.sequence}>{mode === 'playing' ? 'Идёт демонстрация финала; находки не меняются.' : mode === 'festive' ? 'Это прототип праздничного мира. Игровое прохождение ещё не завершено.' : selection ? `${selection.id === 'lamp-switch' ? 'Город стал теплее! Вы нашли: ' : 'Вы заметили: '}${secrets.find(detail => detail.id === selection.id)?.name}` : awakened ? 'Фонари уже горят. Можно продолжить осмотр острова.' : 'Присмотритесь к выключателю у первого огонька.'}</p>
+      <p className="selection" aria-live="polite" aria-atomic="true" key={selection?.sequence}>{mode === 'playing' ? 'Идёт демонстрация финала; находки не меняются.' : mode === 'festive' ? 'Это прототип праздничного мира. Игровое прохождение ещё не завершено.' : selection ? `${selection.id === 'lamp-switch' ? 'Город стал теплее! Вы нашли: ' : 'Вы заметили: '}${secrets.find(detail => detail.id === selection.id)?.name}` : awakened ? 'Фонари уже горят. Можно продолжить осмотр острова.' : 'Присмотритесь к выключателю на фонаре у входной арки.'}</p>
     </aside>
   </section>
 }

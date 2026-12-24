@@ -1,0 +1,24 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+  "viewport": [
+    1728,
+    940
+  ],
+  "canvas": {
+    "width": 1168,
+    "height": 996,
+    "top": 0,
+    "left": 280
+  },
+  "dpr": 2,
+  "hidden": false,
+  "mode": "exploring",
+  "calls": 66,
+  "triangles": 2256,
+  "geometries": 66,
+  "textures": 2,
+  "renderedFrames": 1,
+  "rafSamples": 143,
+  "rafMedianMs": 8.300000000001091,
+  "rafP95Ms": 9.200000000000728
+}
