@@ -1,1 +1,4 @@
-export { awaken, initialProgress, decodeProgress, encodeProgress, type Progress } from './model/progress.ts'
+export {
+  awaken, initialProgress, isComplete, lastFoundSecret, resetProgress, finishProgress,
+  decodeProgress, encodeProgress, type Progress, type Discovery,
+} from './model/progress.ts'

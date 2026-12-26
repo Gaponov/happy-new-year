@@ -3,10 +3,17 @@ import assert from 'node:assert/strict'
 import { Euler, Object3D, Vector3 } from 'three'
 import { artLayout, artAnchors, artSecretBindings, artSecretPosition, type ArtLayout, type ArtObjectId } from './art-layout.ts'
 import { secrets, type Point } from './layout.ts'
+import { secretIds, isSecretId } from '../../../shared/config/secrets/index.ts'
 
 test('семь прежних SecretId сохраняются, каждая привязка существует', () => {
-  assert.deepEqual(artSecretBindings.map(x => x.id).sort(), secrets.map(x => x.id).sort())
-  assert.equal(new Set(artSecretBindings.map(x => x.id)).size, 7)
+  assert.equal(secretIds.length, 7)
+  assert.equal(new Set(secretIds).size, 7)
+  assert.deepEqual(artSecretBindings.map(x => x.id).sort(), [...secretIds].sort())
+  assert.deepEqual(secrets.map(x => x.id).sort(), [...secretIds].sort())
+  assert.equal(new Set(secrets.map(x => x.name)).size, 7)
+  assert.ok(secrets.every(x => x.name.trim().length > 0 && isSecretId(x.id)))
+  assert.equal(isSecretId('unknown'), false)
+  assert.equal(isSecretId(null), false)
   for (const binding of artSecretBindings) assert.ok((artAnchors[binding.parent] as Record<string, Point>)[binding.anchor])
 })
 test('детали следуют переносу, повороту и масштабу родителя как реальная иерархия Three.js', () => {

@@ -1,8 +1,9 @@
 import { useFrame } from '@react-three/fiber'
-import type { LightLevel } from '../../model/art-runtime'
+import { type LightLevel } from '../../model/art-runtime'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { Group, Mesh, MeshStandardMaterial, TubeGeometry, BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, InstancedMesh, Matrix4, Shape, SphereGeometry, Vector3 } from 'three'
+import { Group, Mesh, MeshStandardMaterial, TubeGeometry, BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, InstancedMesh, InstancedBufferAttribute, Matrix4, Shape, SphereGeometry, Vector3, Color } from 'three'
 import { branchRadius, firSurface, firTiers } from '../../model/art-tree'
+import { spiralBulbLevel } from '../../model/art-runtime'
 import { artAnchors } from '../../model/art-layout'
 
 function branchGeometry(radius:number,height:number){
@@ -36,8 +37,8 @@ function FirTier({index,open,growth}:{index:number;open:boolean;growth?:LightLev
     </group>)}
   </group>
 }
-export function ArtFir({open=false,lit=false,star=false,growth,starLevel}:{open?:boolean;lit?:boolean;star?:boolean;growth?:LightLevel;starLevel?:LightLevel}){
-  const lastGrowth=useRef(-1)
+export function ArtFir({open=false,lit=false,star=false,growth,starLevel,litProgress,echo}:{litProgress?:LightLevel;echo?:LightLevel;open?:boolean;lit?:boolean;star?:boolean;growth?:LightLevel;starLevel?:LightLevel}){
+  const lastGrowth=useRef(-1),lastGlow=useRef(-1),lastEcho=useRef(-1)
   const wire=useRef<Mesh>(null),leadWire=useRef<Mesh>(null),starRef=useRef<Group>(null),bulbMat=useRef<MeshStandardMaterial>(null)
 
   const cable=useMemo(()=>new CatmullRomCurve3(Array.from({length:220},(_,i)=>{
@@ -61,19 +62,34 @@ export function ArtFir({open=false,lit=false,star=false,growth,starLevel}:{open?
     if(growth){
       if(wire.current?.morphTargetInfluences)wire.current.morphTargetInfluences[0]=t
       if(leadWire.current?.morphTargetInfluences)leadWire.current.morphTargetInfluences[0]=t
-      if(bulbMat.current)bulbMat.current.emissiveIntensity=t*1.8
+
       if(bulbInstances.current&&lastGrowth.current!==t){
         lastGrowth.current=t
         for(let i=0;i<64;i++){const p=cable.getPoint(i/63).lerp(openCable.getPoint(i/63),t);bulbInstances.current.setMatrixAt(i,matrix.makeTranslation(p.x,p.y,p.z))}
         bulbInstances.current.instanceMatrix.needsUpdate=true;bulbInstances.current.computeBoundingSphere()
       }
     }
+    const glow=litProgress?.current??Number(lit),pulse=echo?.current??0
+    if(bulbInstances.current&&(lastGlow.current!==glow||lastEcho.current!==pulse)){
+      lastGlow.current=glow;lastEcho.current=pulse
+      for(let i=0;i<64;i++){
+        const power=spiralBulbLevel(glow,i)
+        const boost=1+.8*Math.abs(pulse)*Math.max(0,1-Math.abs(i/63-Math.abs(pulse))*4)
+        intensity.setX(i,power*boost)
+        bulbInstances.current.setColorAt(i,bulbColor.lerpColors(darkBulb,warmBulb,power))
+      }
+      intensity.needsUpdate=true
+      if(bulbInstances.current.instanceColor)bulbInstances.current.instanceColor.needsUpdate=true
+      if(bulbMat.current)bulbMat.current.emissiveIntensity=glow>0?1.8:0
+    }
     if(starRef.current&&starLevel){const v=starLevel.current;starRef.current.visible=v>0;starRef.current.scale.setScalar(.6+.4*v);starRef.current.traverse(o=>{if(o instanceof Mesh)(o.material as MeshStandardMaterial).emissiveIntensity=1.2+Math.sin(v*Math.PI)*3})}
   })
-  const bulbs=useMemo(()=>new SphereGeometry(.032,8,6),[])
+  const bulbs=useMemo(()=>{const g=new SphereGeometry(.032,8,6);g.setAttribute('instanceGlow',new InstancedBufferAttribute(new Float32Array(64),1));return g},[])
+  const intensity=bulbs.getAttribute('instanceGlow') as InstancedBufferAttribute
+  const [darkBulb,warmBulb,bulbColor]=useMemo(()=>[new Color('#9f9e8d'),new Color('#ffe3a3'),new Color()],[])
   const bulbInstances=useRef<InstancedMesh>(null)
   useLayoutEffect(()=>{
-    lastGrowth.current=-1
+    lastGrowth.current=-1;lastGlow.current=-1
     const mesh=bulbInstances.current;if(!mesh)return
     const matrix=new Matrix4()
     for(let i=0;i<64;i++){const p=cable.getPoint(i/63);mesh.setMatrixAt(i,matrix.makeTranslation(p.x,p.y,p.z))}
@@ -89,7 +105,11 @@ export function ArtFir({open=false,lit=false,star=false,growth,starLevel}:{open?
     <group name="art-fir-garland">
       <mesh ref={leadWire} geometry={wires[1]} onUpdate={mesh=>mesh.updateMorphTargets()}><meshStandardMaterial color="#536065" roughness={.9}/></mesh>
       <mesh ref={wire} geometry={wires[0]} onUpdate={mesh=>mesh.updateMorphTargets()}><meshStandardMaterial color="#6b6a51" roughness={.8}/></mesh>
-      <instancedMesh ref={bulbInstances} args={[bulbs,undefined,64]} name="fir-bulb-instances"><meshStandardMaterial ref={bulbMat} color={lit?'#ffe3a3':'#9f9e8d'} emissive="#ffc56d" emissiveIntensity={lit?1.6:0} roughness={.65}/></instancedMesh>
+      <instancedMesh ref={bulbInstances} args={[bulbs,undefined,64]} name="fir-bulb-instances"><meshStandardMaterial ref={bulbMat} color="#ffffff" emissive="#ffc56d" emissiveIntensity={lit?1.6:0} roughness={.65}
+        onBeforeCompile={shader=>{
+          shader.vertexShader='attribute float instanceGlow; varying float vInstanceGlow;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvInstanceGlow = instanceGlow;')
+          shader.fragmentShader='varying float vInstanceGlow;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vInstanceGlow;')
+        }} customProgramCacheKey={()=> 'fir-bulb-glow-v1'}/></instancedMesh>
     </group>
     <group ref={starRef} position={artAnchors.tree.star} visible={star} name="art-fir-star">
       <mesh position={[0,0,-.045]}><extrudeGeometry args={[starShape,{depth:.09,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2}]}/><meshStandardMaterial color="#fff1b7" emissive="#ffc76c" emissiveIntensity={1.2} metalness={.35} roughness={.5}/></mesh>

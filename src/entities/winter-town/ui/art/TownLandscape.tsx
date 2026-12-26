@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import type { LightLevel } from '../../model/art-runtime'
-import { BufferGeometry, MeshStandardMaterial, CanvasTexture, CatmullRomCurve3, Float32BufferAttribute, SRGBColorSpace, Vector3 } from 'three'
+import { ease, clamp01, type LightLevel } from '../../model/art-runtime'
+import { BufferGeometry, MeshStandardMaterial, CanvasTexture, CatmullRomCurve3, Float32BufferAttribute, SRGBColorSpace, Vector3, Group, Mesh, PointLight } from 'three'
 import { artPaths, artLayout, artAnchors, artStreamSurfaceY, artIslandRadius, type ArtLayout } from '../../model/art-layout'
 import type { Point } from '../../model/layout'
 import { Beam, SoftBox } from './ArtParts'
@@ -55,8 +55,13 @@ function River() {
     })}
   </group>
 }
-export function StreamGlints({active=false}:{active?:boolean}){
-  return <group name="stream-glints" visible={active}>
+export function StreamGlints({active=false,level,echo}:{active?:boolean;level?:LightLevel;echo?:LightLevel}){
+  const root=useRef<Group>(null)
+  useFrame(()=>{if(!root.current||!level)return
+    const t=ease((level.current-.3)/.7);root.current.visible=t>0
+    root.current.children.forEach((o,i)=>{const a=clamp01(t*1.5-i/21*.5);o.visible=a>0;(o as Mesh<BufferGeometry,MeshStandardMaterial>).material.emissiveIntensity=a*1.3*(1+.5*Math.abs(echo?.current??0))})
+  })
+  return <group ref={root} name="stream-glints" visible={active} userData={{pickThrough:true}}>
     {Array.from({length:21},(_,i)=>{
       const z=-5.3+i*.46,x=artLayout.bridge.position[0]+.22*Math.sin(z*1.1)
       return <mesh key={i} position={[x+(i%2?.13:-.13),artStreamSurfaceY+.005,z]} rotation={[-Math.PI/2,0,i]}><planeGeometry args={[.13,.025]} /><meshStandardMaterial color="#cdf6ff" emissive="#83d7f0" emissiveIntensity={1.3} /></mesh>
@@ -64,12 +69,14 @@ export function StreamGlints({active=false}:{active?:boolean}){
   </group>
 }
 const bridgeDeck=(x:number)=>.38+.35*Math.cos(x/1.25*Math.PI/2)
-function BridgeGarland({side}:{side:number}){
+function BridgeGarland({side,level}:{side:number;level?:LightLevel}){
+  const root=useRef<Group>(null)
+  useFrame(()=>{if(root.current&&level)root.current.traverse(o=>{if(o.name==='bridge-garland-bulb')(o as Mesh<BufferGeometry,MeshStandardMaterial>).material.emissiveIntensity=2*ease((level.current-.45)/.55)})})
   const cable=useMemo(()=>new CatmullRomCurve3(Array.from({length:65},(_,i)=>{
     const t=i/64,x=-1.2+t*2.4
     return new Vector3(x,bridgeDeck(x)+.45-.04*Math.sin(t*Math.PI*4)**2,side*.49)
   })),[side])
-  return <group name={`bridge-garland-${side}`}>
+  return <group ref={root} name={`bridge-garland-${side}`}>
     <mesh><tubeGeometry args={[cable,64,.009,5,false]}/><meshStandardMaterial color="#73624f" roughness={.85}/></mesh>
     {[-1.2,-.6,0,.6,1.2].map(x=><mesh key={x} position={[x,bridgeDeck(x)+.45,side*.49]}><sphereGeometry args={[.023,8,6]}/><meshStandardMaterial color="#ac9270" metalness={.35} roughness={.55}/></mesh>)}
     {Array.from({length:18},(_,i)=>{
@@ -78,17 +85,25 @@ function BridgeGarland({side}:{side:number}){
     })}
   </group>
 }
-export function ArtBridge({active=false}:{active?:boolean}){
-  const deck=bridgeDeck
-  return <group name="art-bridge" userData={{ active }}>
-    {active&&<group name="bridge-garlands"><BridgeGarland side={-1}/><BridgeGarland side={1}/><pointLight position={[0,1,0]} intensity={.9} color="#ffc573" distance={2.2} decay={2}/></group>}
+export function ArtBridge({active=false,level}:{active?:boolean;level?:LightLevel}){
+  const deck=bridgeDeck,root=useRef<Group>(null),light=useRef<PointLight>(null)
+  useFrame(()=>{if(!root.current||!level)return
+    const melt=ease((level.current-.22)/.65)
+    root.current.traverse(o=>{if(o.name==='bridge-ice-layer'){o.visible=melt<1;o.scale.set(1-melt,Math.max(.01,1-melt),1-melt)}})
+    if(light.current)light.current.intensity=.9*ease((level.current-.45)/.55)
+  })
+  return <group ref={root} name="art-bridge" userData={{ active }}>
+    {(active||level)&&<group name="bridge-garlands"><BridgeGarland side={-1} level={level}/><BridgeGarland side={1} level={level}/><pointLight ref={light} position={[0,1,0]} intensity={active ? .9 : 0} color="#ffc573" distance={2.2} decay={2}/></group>}
     <Beam from={[0,deck(0)-.06,0]} to={[0,artAnchors.bridge.bell[1]+.17,0]} width={.018} color="#a6a7af"/>
     {Array.from({length:13},(_,i)=>{
       const x=-1.2+i*.2
       return <group key={i} position={[x,deck(x),0]}>
-        <SoftBox at={[0,0,0]} size={[.195,.12,.86]} color={active ? (i%2 ? '#a48673' : '#92715f') : (i%2 ? '#8b9caf' : '#7b8fa6')} radius={.025}/>
-        {active ? [-1,1].map(side=><SoftBox key={side} at={[0,.08,side*.35]} size={[.19,.06,.13]} color="#d7e3ed" radius={.025}/>) : <SoftBox at={[0,.08,0]} size={[.19,.07,.84]} color="#ccdeed" radius={.025}/>}
-        {!active&&i%2===0&&[-1,1].map(side=><mesh key={side} position={[0,-.16,side*.39]} rotation={[Math.PI,0,0]}><coneGeometry args={[.045,.34+(i%3)*.06,7]}/><meshStandardMaterial color="#a4cbdf" transparent opacity={.8} roughness={.3}/></mesh>)}
+        <SoftBox at={[0,0,0]} size={[.195,.12,.86]} color={(active||level) ? (i%2 ? '#a48673' : '#92715f') : (i%2 ? '#8b9caf' : '#7b8fa6')} radius={.025}/>
+        {(active||level) ? [-1,1].map(side=><SoftBox key={side} at={[0,.08,side*.35]} size={[.19,.06,.13]} color="#d7e3ed" radius={.025}/>) : <SoftBox at={[0,.08,0]} size={[.19,.07,.84]} color="#ccdeed" radius={.025}/>}
+        {!active&&!level&&i%2===0&&[-1,1].map(side=><mesh key={side} position={[0,-.16,side*.39]} rotation={[Math.PI,0,0]}><coneGeometry args={[.045,.34+(i%3)*.06,7]}/><meshStandardMaterial color="#a4cbdf" transparent opacity={.8} roughness={.3}/></mesh>)}
+        {level&&<group name="bridge-ice-layer"><SoftBox at={[0,.015,0]} size={[.198,.138,.865]} color={i%2?'#8b9caf':'#7b8fa6'} radius={.025}/><SoftBox at={[0,.09,0]} size={[.19,.07,.84]} color="#ccdeed" radius={.025}/>
+          {i%2===0&&[-1,1].map(side=><mesh key={side} position={[0,-.16,side*.39]} rotation={[Math.PI,0,0]}><coneGeometry args={[.045,.34+(i%3)*.06,7]}/><meshStandardMaterial color="#a4cbdf" transparent opacity={.8} roughness={.3}/></mesh>)}</group>}
+
       </group>
     })}
     {[-1,1].map(side=><group key={side}>

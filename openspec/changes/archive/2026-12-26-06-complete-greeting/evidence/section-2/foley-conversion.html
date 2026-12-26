@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Конвертация Foley</title><style>body{font:16px sans-serif;background:#152034;color:#eee}button,a{display:inline-block;margin:8px;color:inherit}button{background:#324666;padding:10px}pre{white-space:pre-wrap}</style>
+<button id="run">Декодировать и подготовить</button><pre id="report"></pre><div id="files"></div>
+<script type="module">
+const names=['creak1','creak2','creak3','metalClick','metalLatch','cloth1','cloth2','cloth3','cloth4','impactWood_medium_000','impactPlank_medium_000','impactBell_heavy_000','impactBell_heavy_001','impactBell_heavy_002','impactGlass_heavy_000','impactGlass_heavy_001','impactGlass_light_000','footstep_snow_000']
+const rate=44100,report=document.querySelector('#report'),files=document.querySelector('#files');
+const wav=samples=>{const b=new ArrayBuffer(44+samples.length*2),v=new DataView(b);const s=(offset,t)=>{for(let i=0;i<t.length;i++)v.setUint8(offset+i,t.charCodeAt(i))};s(0,'RIFF');v.setUint32(4,b.byteLength-8,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,samples.length*2,true);samples.forEach((x,i)=>v.setInt16(44+2*i,Math.round(Math.max(-1,Math.min(1,x))*32767),true));return new Blob([b],{type:'audio/wav'})};
+const normalize=(a,peak=.60)=>{let p=0;for(const x of a)p=Math.max(p,Math.abs(x));if(p>0)for(let i=0;i<a.length;i++){a[i]*=peak/p;const e=Math.min(1,i/(rate*.004),(a.length-1-i)/(rate*.025));a[i]*=e}return a};
+const save=(name,samples)=>{const a=document.createElement('a');a.textContent='Скачать '+name;a.download=name;a.href=URL.createObjectURL(wav(samples));files.append(a)};
+const mix=(items)=>{let n=0;for(const [a,offset] of items)n=Math.max(n,Math.round(offset*rate)+a.length);const out=new Float32Array(n);for(const [a,offset,gain=1] of items){const start=Math.round(offset*rate);for(let i=0;i<a.length;i++)out[start+i]+=a[i]*gain}return normalize(out)};
+document.querySelector('#run').onclick=async()=>{try{files.replaceChildren();report.textContent='Декодирование…';const ctx=new OfflineAudioContext(1,rate,rate),data={};const measurements=[];
+for(const name of names){const response=await fetch('./'+name+'.ogg');if(!response.ok)throw Error(name+' HTTP '+response.status);const b=await ctx.decodeAudioData(await response.arrayBuffer());const a=new Float32Array(b.length);for(let ch=0;ch<b.numberOfChannels;ch++){const c=b.getChannelData(ch);for(let i=0;i<a.length;i++)a[i]+=c[i]/b.numberOfChannels}data[name]=normalize(a);measurements.push({name,seconds:b.duration,channels:b.numberOfChannels})}
+const sequence=[];let end=0;for(const name of names){sequence.push([data[name],end]);end+=data[name].length/rate+.35}
+save('foley-audition.wav',mix(sequence));
+const chosen={
+ woodpile:mix([[data.impactPlank_medium_000,0],[data.impactWood_medium_000,.12,.55]]),
+ 'bakery-bell':data.impactBell_heavy_001,
+ weathercock:mix([[data.creak3,0],[data.metalClick,.20,.43]]),
+ 'tree-plug':mix([[data.metalLatch,0],[data.impactGlass_light_000,.12,.50]]),
+ mitten:mix([[data.footstep_snow_000,0,.7],[data.cloth2,.08,1]]),
+ 'frozen-bell':mix([[data.impactGlass_heavy_001,0],[data.impactBell_heavy_002,.19,.55]])
+};
+for(const [name,a] of Object.entries(chosen))save(name+'.wav',a);
+report.textContent=JSON.stringify({measurements,final:Object.fromEntries(Object.entries(chosen).map(([name,a])=>[name,a.length/rate]))},null,2);
+}catch(e){report.textContent=String(e)}}
+</script>

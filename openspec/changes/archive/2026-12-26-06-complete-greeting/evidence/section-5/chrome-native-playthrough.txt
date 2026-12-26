@@ -1,0 +1,10 @@
+26.12.2026, Chrome 157 on macOS, Vite, isolated art-manual-play key.
+Native pointer clicks using visible diagnostic raycast coordinates, native drag, real hint timer; not a blind timed search.
+Run 1: 0/7 → mitten → frozen-bell → tree-plug → weathercock → lamp-switch → drag to rear → woodpile (6/7) → manually requested «Подсказка» after 30s → «Загляните сбоку пекарни, к двери.» → bakery-bell (7/7, playing) → waited for natural completion, festive.
+Seven play IDs match the exact order. Exact three greeting lines shown:
+Даже маленький огонёк способен разбудить целый мир.
+Пусть в новом году будет больше тепла, смелых идей и людей, с которыми можно создавать удивительное.
+С Новым годом, Frontend Universe!
+Native drag in festive, replay then skip: 7/7, festive, plays=7. Reset dialog shown; after confirmation 0/7, exploring, sound enabled preserved.
+Run 2: lamp-switch → weathercock → tree-plug → mitten → frozen-bell → drag to rear → bakery-bell → woodpile (7/7, playing) → skip → festive. plays=14 total; visual elapsed=12000, dim/wave/decorations/star/islands/camera=1.
+Scene images downloaded after actual R3F frames (canvas only): chrome-initial.png, chrome-rear-five.png, chrome-festive-front.png, chrome-festive-side.png. Full UI including greeting visually inspected in Chrome screenshot, not in these canvas-only files.

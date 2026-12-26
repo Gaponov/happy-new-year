@@ -10,34 +10,36 @@ import { TownLandscape, ArtBridge, StreamGlints } from './TownLandscape'
 import { ArtResources, SoftBox } from './ArtParts'
 import { BakeryBell, ChimneySmoke, FrozenBell, Mitten, ShedSnow, Snowman, Stove, TreePlug, Weathercock, Woodpile } from './TownSecrets'
 
-export type ArtTownProps = { activeSecret?: SecretId | 'all' | null; festive?: boolean; islands?: boolean; layout?: ArtLayout; lighting?:ArtLighting }
+export type ArtTownProps = { activeSecret?: SecretId | 'all' | null; festive?: boolean; islands?: boolean; layout?: ArtLayout; lighting?:ArtLighting;foundSecrets?:readonly SecretId[];previewAll?:boolean }
 function Placed({id,layout,children}:PropsWithChildren<{id:ArtObjectId;layout:ArtLayout}>){
     const p=layout[id]
     return <group name={`art-object-${id}`} position={p.position} rotation={[0,p.rotation,0]} scale={p.scale}>{children}</group>
   }
 
-export function ArtTown({activeSecret=null,festive=false,islands=false,layout=artLayout,lighting}:ArtTownProps){
-  const active=(id:SecretId)=>festive||activeSecret==='all'||activeSecret===id
+export function ArtTown({activeSecret=null,festive=false,islands=false,layout=artLayout,lighting,foundSecrets,previewAll=false}:ArtTownProps){
+  const level=(id:SecretId)=>lighting?.reactions[id]
+  const echo=(id:SecretId)=>lighting?.echoes[id]
+  const active=(id:SecretId)=>foundSecrets ? foundSecrets.includes(id)||(previewAll&&festive) : festive||activeSecret==='all'||activeSecret===id
   return <ArtResources><group name="art-town" userData={{activeSecret,festive}}>
     <TownLandscape layout={layout} archLevel={lighting?.arch}/>
     <Placed layout={layout} id="keeper"><KeeperHouse ground={false} lantern={false} festive={lighting?festive:active('lamp-switch')} signLevel={lighting?.keeperSign} festiveLevel={lighting?.decorations}/></Placed>
     <Placed layout={layout} id="first-house">
-      <KeeperHouse variant="first-house" ground={false} lantern={false} festive={active('woodpile')} festiveLevel={lighting?.decorations}/>
+      <KeeperHouse variant="first-house" ground={false} lantern={false} fireLevel={level('woodpile')} festive={lighting?festive:active('woodpile')} windowLevel={lighting?.firstHouseWindows} festiveLevel={lighting?.decorations}/>
       <group position={artAnchors['first-house'].woodpile}><Woodpile/></group>
-      <group position={artAnchors['first-house'].weathercock}><Weathercock active={active('weathercock')}/></group>
-      <group position={artAnchors['first-house'].chimney}><ChimneySmoke active={active('woodpile')}/></group>
-      <group position={artAnchors['first-house'].roofSnow}><ShedSnow active={active('weathercock')}/></group>
-      <group position={[-.72,.5,.75]}><Stove active={active('woodpile')}/></group>
+      <group position={artAnchors['first-house'].weathercock}><Weathercock active={active('weathercock')} level={level('weathercock')} echo={echo('weathercock')}/></group>
+      <group position={artAnchors['first-house'].chimney}><ChimneySmoke active={active('woodpile')} level={level('woodpile')} echo={echo('woodpile')}/></group>
+      <group position={artAnchors['first-house'].roofSnow}><ShedSnow active={active('weathercock')} level={level('weathercock')}/></group>
+      <group position={[-.72,.5,.75]}><Stove active={active('woodpile')} level={level('woodpile')} echo={echo('woodpile')}/></group>
     </Placed>
     <Placed layout={layout} id="bakery">
-      <KeeperHouse variant="bakery" ground={false} lantern={false} festive={active('bakery-bell')} shuttersOpen={active('bakery-bell')} festiveLevel={lighting?.decorations}/>
-      <group position={artAnchors.bakery.bell}><BakeryBell/></group>
+      <KeeperHouse variant="bakery" ground={false} lantern={false} festive={lighting?festive:active('bakery-bell')} shuttersOpen={active('bakery-bell')} shuttersLevel={level('bakery-bell')} windowLevel={lighting?.bakeryWindows} festiveLevel={lighting?.decorations}/>
+      <group position={artAnchors.bakery.bell}><BakeryBell echo={echo('bakery-bell')}/></group>
     </Placed>
-    <Placed layout={layout} id="tree"><ArtFir open={lighting?false:festive} lit={active('tree-plug')} star={festive} growth={lighting?.tree} starLevel={lighting?.star}/><group position={artAnchors.tree.plug}><TreePlug/></group></Placed>
-    <Placed layout={layout} id="bridge"><ArtBridge active={active('frozen-bell')}/><group position={artAnchors.bridge.bell}><FrozenBell active={active('frozen-bell')}/></group></Placed>
-    <StreamGlints active={active('frozen-bell')}/>
-    <Placed layout={layout} id="snowman"><Snowman active={active('mitten')}/><group position={artAnchors.snowman.mitten}><Mitten/></group></Placed>
-    {(['lamp-0','lamp-1','lamp-2','lamp-3'] as const).map((id,i)=><Placed layout={layout} id={id} key={id}><KeeperLantern position={[0,0,0]} festive={active('lamp-switch')} glowing={active('lamp-switch')} showSwitch={i===0} level={lighting?.lamps[i]}/></Placed>)}
+    <Placed layout={layout} id="tree"><ArtFir open={lighting?false:festive} lit={active('tree-plug')} litProgress={level('tree-plug')} echo={echo('tree-plug')} star={festive} growth={lighting?.tree} starLevel={lighting?.star}/><group position={artAnchors.tree.plug}><TreePlug/></group></Placed>
+    <Placed layout={layout} id="bridge"><ArtBridge active={active('frozen-bell')} level={level('frozen-bell')}/><group position={artAnchors.bridge.bell}><FrozenBell active={active('frozen-bell')} level={level('frozen-bell')} echo={echo('frozen-bell')}/></group></Placed>
+    <StreamGlints active={active('frozen-bell')} level={level('frozen-bell')} echo={echo('frozen-bell')}/>
+    <Placed layout={layout} id="snowman"><Snowman active={active('mitten')} level={level('mitten')} echo={echo('mitten')}/><group position={artAnchors.snowman.mitten}><Mitten/></group></Placed>
+    {(['lamp-0','lamp-1','lamp-2','lamp-3'] as const).map((id,i)=><Placed layout={layout} id={id} key={id}><KeeperLantern position={[0,0,0]} festive={active('lamp-switch')} glowing={active('lamp-switch')} showSwitch={i===0} level={lighting?.lamps[i]} echo={i===0?echo('lamp-switch'):undefined}/></Placed>)}
     {(islands||lighting)&&artIslandPositions.map((p,i)=><FloatingArtIsland key={i} position={p} index={i} level={lighting?.islands}/>)}
   </group></ArtResources>
 }

@@ -4,15 +4,19 @@ import { AmbientLight, DirectionalLight, Group } from 'three'
 import type { CelebrationSource } from '../../model/celebration'
 import type { SecretId } from '../../model/layout'
 import { artSecretPosition } from '../../model/art-layout'
-import { awakeningLevel, createArtLighting } from '../../model/art-runtime'
+import { awakeningLevel, createArtLighting, createReactionLevels, reactionLevel, echoLevel, echoDuration, type ReactionEcho, type ReactionStarts } from '../../model/art-runtime'
+import { secretIds } from '../../../../shared/config/secrets/index.ts'
 import { ArtCelebration } from './ArtCelebration'
 import { ArtTown } from './ArtTown'
 import { WinterAtmosphere } from './WinterAtmosphere'
 
-export type TownViewProps={active:SecretId|null;awakened?:boolean;startedAt?:number|null;celebration?:CelebrationSource}
-export function LivingArtTown({active,awakened=false,startedAt=null,celebration}:TownViewProps){
+export type TownViewProps={active:SecretId|null;awakened?:boolean;startedAt?:number|null;celebration?:CelebrationSource;foundSecrets?:readonly SecretId[];startedAtBySecret?:ReactionStarts;previewAll?:boolean;echo?:ReactionEcho|null}
+export function LivingArtTown({active,awakened=false,startedAt=null,celebration,foundSecrets,startedAtBySecret,previewAll=foundSecrets===undefined,echo}:TownViewProps){
   const {invalidate}=useThree()
   const lighting=useMemo(createArtLighting,[])
+  const local=useMemo(createReactionLevels,[])
+  const found=foundSecrets??(awakened?['lamp-switch' as const]:[])
+  const has=(id:SecretId)=>found.includes(id)
   const root=useRef<Group>(null),ambient=useRef<AmbientLight>(null),moon=useRef<DirectionalLight>(null),warm=useRef<DirectionalLight>(null)
   const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [festive,setFestive]=useState(false)
@@ -20,10 +24,24 @@ export function LivingArtTown({active,awakened=false,startedAt=null,celebration}
     const query=window.matchMedia('(prefers-reduced-motion: reduce)'),change=()=>{setReduced(query.matches);invalidate()}
     query.addEventListener('change',change);return()=>query.removeEventListener('change',change)
   },[invalidate])
-  useEffect(()=>{invalidate()},[awakened,startedAt,active,invalidate])
+  useEffect(()=>{invalidate()},[awakened,startedAt,foundSecrets,startedAtBySecret,previewAll,echo,active,invalidate])
   useFrame(()=>{
     const v=celebration?.current,decorations=v?.active?v.decorations:0
-    const now=Date.now(),level=(i:number)=>Math.max(awakeningLevel(awakened,startedAt,now,i,reduced),v?.active?Math.max(0,Math.min(1,(v.wave-i*.12)*2.1)):0)*(v?.dim??1)
+    const now=Date.now()
+    const starts=startedAtBySecret??(startedAt===null?{}:{'lamp-switch':startedAt})
+    for(const id of secretIds){
+      const preparing=v?.preparation!==undefined && artSecretPosition(id).every((n,i)=>n===v.source[i])
+      const reactionNow=preparing && starts[id]!==undefined ? starts[id]!+v!.preparation! : now
+      const t=reactionLevel(id,has(id),starts[id],reactionNow,reduced||!!v?.active)
+      local[id].current=has(id)?Math.max(local[id].current,t):0
+      lighting.reactions[id].current=Math.max(local[id].current,previewAll?decorations:0)
+      lighting.echoes[id].current=echo?.id===id&&has(id)?echoLevel(echo.startedAt,now,reduced):0
+    }
+    const lampStart=starts['lamp-switch']??null
+    const lampNow=v?.preparation!==undefined&&artSecretPosition('lamp-switch').every((n,i)=>n===v.source[i])&&lampStart!==null?lampStart+v.preparation:now
+    const level=(i:number)=>Math.max(awakeningLevel(has('lamp-switch'),local['lamp-switch'].current===1?null:lampStart,lampNow,i,reduced),previewAll&&v?.active?Math.max(0,Math.min(1,(v.wave-i*.12)*2.1)):0)*(v?.dim??1)
+    lighting.firstHouseWindows.current=Math.max(lighting.reactions.woodpile.current,decorations)*(v?.dim??1)
+    lighting.bakeryWindows.current=Math.max(lighting.reactions['bakery-bell'].current,decorations)*(v?.dim??1)
     lighting.lamps.forEach((p,i)=>{p.current=level(i)})
     lighting.keeperSign.current=level(4);lighting.arch.current=decorations
     lighting.decorations.current=decorations;lighting.tree.current=decorations;lighting.star.current=v?.active?v.star:0;lighting.islands.current=v?.active?v.islands:0
@@ -32,15 +50,16 @@ export function LivingArtTown({active,awakened=false,startedAt=null,celebration}
     if(ambient.current)ambient.current.intensity=.55+decorations*.22
     if(moon.current)moon.current.intensity=(2.3+decorations*.3)*(v?.dim??1)
     if(warm.current)warm.current.intensity=decorations*1.6
-    if(root.current)root.current.userData={awakened,reactionComplete:!awakened||awakeningLevel(awakened,startedAt,now,4,reduced)===1,festive}
-    if(awakened&&awakeningLevel(true,startedAt,now,4,reduced)<1)invalidate()
+    const reactionComplete=secretIds.every(id=>!has(id)||local[id].current===1)
+    if(root.current)root.current.userData={awakened:has('lamp-switch'),reactionComplete,festive,levels:Object.fromEntries(secretIds.map(id=>[id,local[id].current]))}
+    if(!document.hidden&&(!reactionComplete||(echo&&!reduced&&now-echo.startedAt<echoDuration)))invalidate()
   },-1)
   return <group name="living-art-town" ref={root}>
     <ambientLight ref={ambient} color="#a6c4ee" intensity={.55}/>
     <directionalLight ref={moon} position={[-5,10,7]} color="#c7dcff" intensity={2.3} castShadow shadow-mapSize={[2048,2048]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-normalBias={.04}/>
     <directionalLight position={[5,5,-6]} color="#8ea8d7" intensity={1.35}/>
     <directionalLight ref={warm} position={[3,6,9]} color="#ffd5a1" intensity={0}/>
-    <ArtTown festive={festive} islands={festive} lighting={lighting}/>
+    <ArtTown festive={festive} islands={festive} lighting={lighting} foundSecrets={found} previewAll={previewAll}/>
     <WinterAtmosphere celebration={celebration}/>
     <ArtCelebration source={celebration}/>
     {active&&<mesh name="selection-feedback" position={artSecretPosition(active)} userData={{pickThrough:true}} raycast={()=>{}}>

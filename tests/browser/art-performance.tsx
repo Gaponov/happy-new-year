@@ -1,13 +1,19 @@
 import './download-report'
 import type { WebGLRenderer } from 'three'
-const out=document.querySelector('#results')!,keys=['happy-new-year:baseline-test','happy-new-year:art-test']
+const out=document.querySelector('#results')!,keys=['happy-new-year:art-test']
 const wait=(ms:number)=>new Promise<void>(r=>setTimeout(r,ms)),assert=(v:unknown,m:string)=>{if(!v)throw Error(m)}
 let frame:HTMLIFrameElement,child:any
 const state=()=>child.artFixture?child.artFixture.state():child.fixtureState()
 const mode=()=>child.document.querySelector('.island-exploration')?.getAttribute('data-finale-mode')
 async function until(fn:()=>boolean,ms=20000){const t=performance.now();while(!fn()){if(performance.now()-t>ms)throw Error('Таймаут');await wait(40)}}
 const click=async(text:string)=>{const b=[...child.document.querySelectorAll('button')].find((o:any)=>o.textContent===text) as HTMLButtonElement;assert(b,text);b.click();await wait(180)}
-const start=()=>click('Показать прототип финала'),skip=()=>click('Пропустить'),reset=()=>click('Вернуться к исследованию')
+const ids=['lamp-switch','woodpile','bakery-bell','weathercock','tree-plug','mitten','frozen-bell']
+const skip=()=>click('Пропустить'),reset=()=>click('Начать заново')
+// Reset may replace OrbitControls’ event target; synthetic pointers never acquire native capture.
+const guarded=new WeakSet<HTMLElement>()
+function guardSyntheticCapture(){const canvas=state().controls.domElement as HTMLElement;if(guarded.has(canvas))return;guarded.add(canvas);const release=canvas.releasePointerCapture.bind(canvas);canvas.releasePointerCapture=(id:number)=>{if(canvas.hasPointerCapture(id))release(id)}}
+const start=async()=>{guardSyntheticCapture();const f=child.artFixture;for(const id of ids){let found=false;for(const polar of [1.1,1.3,.8]){for(let i=0;i<24;i++){f.pose(i*Math.PI/12,polar,1);if(f.point(id)){f.tap(id);found=true;break}}if(found)break}assert(found,'Нет детали '+id);await wait(100)}await until(()=>mode()==='playing')}
+
 const memory=()=>({...state().gl.info.memory})
 const percentile=(a:number[],p:number)=>{a.sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(a.length*p))]:null}
 async function sample(label:string){
@@ -27,11 +33,11 @@ async function run(){
  const show=()=>out.textContent=steps.join('\n')
  frame=document.createElement('iframe');document.body.append(frame)
  try{
- for(const legacy of [true,false]){
-  const name=legacy?'04':'05';for(const key of keys)localStorage.setItem(key,JSON.stringify({version:1,foundSecrets:[],soundEnabled:false}))
+ for(const legacy of [false]){
+  const name='06';for(const key of keys)localStorage.setItem(key,JSON.stringify({version:1,foundSecrets:[],soundEnabled:false}))
   await new Promise<void>(r=>{frame.onload=()=>r();frame.src=legacy?'./fixture.html?perf=1':'./art-live.html?test&silent'})
   child=frame.contentWindow;child.addEventListener('error',(e:any)=>errors.push(e.message));child.addEventListener('unhandledrejection',(e:any)=>errors.push(String(e.reason)))
-  await until(()=>{try{return !!state()?.controls&&state().gl.info.render.frame>0}catch{return false}});await wait(500)
+  await until(()=>{try{return !!state()?.controls&&state().gl.info.render.frame>0}catch{return false}});child.confirm=()=>true;guardSyntheticCapture();await wait(500)
   const gl=state().gl,ctx=gl.getContext(),extension=ctx.getExtension('WEBGL_debug_renderer_info')
   metrics.push({scene:name,browser:child.navigator.userAgent,viewport:[child.innerWidth,child.innerHeight],gpu:extension?ctx.getParameter(extension.UNMASKED_RENDERER_WEBGL):ctx.getParameter(ctx.RENDERER),shadows:gl.shadowMap.enabled})
   metrics.push({scene:name,...await sample('исследование')});await start();await until(()=>{const root=state().scene.getObjectByName(legacy?'town-celebration':'art-celebration');return root?.userData.star===1&&root?.userData.islands>0});metrics.push({scene:name,...await sample('кульминация')});await until(()=>mode()==='festive');metrics.push({scene:name,...await sample('праздничное исследование')});await reset();await wait(400)
@@ -47,7 +53,7 @@ async function run(){
    metrics.push({scene:name,label:'размонтирование',memory:{...renderer.info.memory},framesAfterUnmount:renderer.info.render.frame-counter})
    assert(renderer.info.memory.geometries===0&&renderer.info.memory.textures===0,'Ресурсы не освобождены при размонтировании')
    child.artFixture.remount();await until(()=>{try{return !!state()?.controls&&state().gl.info.render.frame>0}catch{return false}})
-   await start();await skip();await reset();steps.push('PASS повторное монтирование StrictMode и демонстрация')
+   child.artFixture.motion(false);guardSyntheticCapture();await start();await skip();await reset();steps.push('PASS повторное монтирование StrictMode и игровое прохождение')
   }
   steps.push('PASS '+name+': измерения, 6 циклов и стабильные ресурсы');show()
  }

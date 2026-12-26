@@ -1,0 +1,70 @@
+Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36
+PASS Семь локальных файлов под BASE_URL загружены и декодированы, без автозвука
+PASS Семь уникальных находок — семь разных событий play, запись до события, повтор без звука
+PASS Восстановление — 0 новых вызовов, reset прекращает все активные эффекты
+PASS Mute останавливает длинный эффект; находка при mute и включение звука не проигрываются
+PASS Заблокированный AudioContext — находка сохраняется, после resume нет позднего звука
+PASS Размонтирование освобождает семь Howl, останавливает звук и запрещает повтор
+PASS Нет ошибок загрузки и воспроизведения
+Ресурсы:
+[
+  {
+    "id": "lamp-switch",
+    "url": "/happy-new-year/audio/lamp-switch.wav",
+    "status": 200,
+    "bytes": 109390,
+    "duration": 0.6196666666666667,
+    "channels": 2
+  },
+  {
+    "id": "woodpile",
+    "url": "/happy-new-year/audio/woodpile.wav",
+    "status": 200,
+    "bytes": 68752,
+    "duration": 0.779,
+    "channels": 1
+  },
+  {
+    "id": "bakery-bell",
+    "url": "/happy-new-year/audio/bakery-bell.wav",
+    "status": 200,
+    "bytes": 153588,
+    "duration": 1.7408541666666666,
+    "channels": 1
+  },
+  {
+    "id": "weathercock",
+    "url": "/happy-new-year/audio/weathercock.wav",
+    "status": 200,
+    "bytes": 57006,
+    "duration": 0.6458125,
+    "channels": 1
+  },
+  {
+    "id": "tree-plug",
+    "url": "/happy-new-year/audio/tree-plug.wav",
+    "status": 200,
+    "bytes": 28932,
+    "duration": 0.3275208333333333,
+    "channels": 1
+  },
+  {
+    "id": "mitten",
+    "url": "/happy-new-year/audio/mitten.wav",
+    "status": 200,
+    "bytes": 43708,
+    "duration": 0.49504166666666666,
+    "channels": 1
+  },
+  {
+    "id": "frozen-bell",
+    "url": "/happy-new-year/audio/frozen-bell.wav",
+    "status": 200,
+    "bytes": 78302,
+    "duration": 0.8872708333333333,
+    "channels": 1
+  }
+]
+События play: ["lamp-switch","woodpile","bakery-bell","weathercock","tree-plug","mitten","frozen-bell","bakery-bell","bakery-bell"]
+Ошибки: []
+Завершено.

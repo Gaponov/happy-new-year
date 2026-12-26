@@ -49,7 +49,7 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
     if (controls.current) controls.current.enabled = !blocked
   }, [blocked])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (size.width <= 0 || size.height <= 0) return
     const base = Math.min(size.width / (framing?.width??15), size.height / (framing?.height??12))
     const relative = locked.current ? ortho.zoom / baseZoom.current : clamp(ortho.zoom / baseZoom.current, minZoom, maxZoom)
@@ -88,10 +88,11 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
       return pickDetail(raycaster, point, camera, scene)
     }
     const down = (event: PointerEvent) => {
-      if (locked.current || event.button !== 0) return
+      if (locked.current) { event.preventDefault(); return }
+      pointers.add(event.pointerId)
+      if (event.button !== 0) { gesture.current.cancel(); return }
       area.focus({ preventScroll: true })
       stopInertia()
-      pointers.add(event.pointerId)
       gesture.current.begin(event.pointerId, event.clientX, event.clientY, event.timeStamp, pick(event))
       if (pointers.size > 1 || keyboard.current.held.size) gesture.current.cancel()
     }
@@ -105,7 +106,10 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
       if (pointers.size) gesture.current.cancel()
       if (selected) onSelect(selected)
     }
-    const cancel = () => { gesture.current.cancel() }
+    const cancel = (event: Event) => {
+      gesture.current.cancel()
+      if (event instanceof PointerEvent) pointers.delete(event.pointerId)
+    }
     const clear = () => {
       keyboard.current.clear(); gesture.current.reset()
       // pointercancel завершает также внутренний жест OrbitControls.
@@ -114,6 +118,7 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
     }
     clearInput.current = clear
     const keydown = (event: KeyboardEvent) => {
+      if (event.repeat && !keyboard.current.held.has(event.key)) return
       if (locked.current || document.activeElement !== area || !cameraKeys.has(event.key) || event.altKey || event.ctrlKey || event.metaKey) return
       event.preventDefault()
       gesture.current.cancel()

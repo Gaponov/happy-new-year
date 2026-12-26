@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { _roots } from '@react-three/fiber'
+import { _roots, addAfterEffect } from '@react-three/fiber'
 import { Box3, Mesh, MeshStandardMaterial, OrthographicCamera, Vector2, Vector3 } from 'three'
 import type { ComponentRef } from 'react'
 import type { OrbitControls } from '@react-three/drei'
@@ -11,8 +11,9 @@ import { pickDetail } from '../../src/features/explore-island/model/picking'
 import '../../src/app/styles/index.css'
 
 const options=new URLSearchParams(location.search),native=window.localStorage
-const previewKey=options.has('test')?'happy-new-year:art-test':'happy-new-year:art-preview'
+const previewKey=options.has('human-test')?'happy-new-year:art-human-test':options.has('manual-play')?'happy-new-year:art-manual-play':options.has('manual-final')?'happy-new-year:art-manual-final':options.has('test')?'happy-new-year:art-test':'happy-new-year:art-preview'
 if(options.has('reset'))native.removeItem(previewKey)
+if(options.has('manual-final')&&!native.getItem(previewKey))native.setItem(previewKey,JSON.stringify({version:2,foundSecrets:artSecretBindings.map(b=>b.id).filter(id=>id!=='lamp-switch'),soundEnabled:false,finaleCompleted:false}))
 if(options.has('silent')&&!native.getItem(previewKey))native.setItem(previewKey,JSON.stringify({version:1,foundSecrets:[],soundEnabled:false}))
 const storage={getItem:()=>native.getItem(previewKey),setItem:(_key:string,value:string)=>native.setItem(previewKey,value),removeItem:()=>native.removeItem(previewKey)}
 Object.defineProperty(window,'localStorage',{configurable:true,get(){if(options.has('denied'))throw Error('test: storage denied');return storage}})
@@ -21,15 +22,16 @@ let reduced=options.has('reduced')||originalMatch('(prefers-reduced-motion: redu
 Object.defineProperties(motion,{matches:{get:()=>reduced},media:{value:'(prefers-reduced-motion: reduce)'}})
 window.matchMedia=query=>query.includes('prefers-reduced-motion')?motion:originalMatch(query)
 let plays=0
+const playedIds:string[]=[]
 const play=Howl.prototype.play
-Howl.prototype.play=function(sprite?:string|number){plays++;return play.call(this,sprite)}
+Howl.prototype.play=function(sprite?:string|number){plays++;playedIds.push((this as Howl & {_src:string})._src.split('/').at(-1)!.replace(/\.wav$/,''));return play.call(this,sprite)}
 const framing=artFraming
 let root=createRoot(document.getElementById('root')!)
 const render=()=>root.render(<StrictMode><GreetingPage scene={{town:LivingArtTown,framing,finaleView:artFinaleView}}/></StrictMode>)
 render()
 const panel=document.createElement('details');panel.style.cssText='position:fixed;left:8px;bottom:8px;z-index:20;background:#0a182be8;color:#cddced;font:11px/1.5 monospace;padding:8px;border:1px solid #536a85;max-width:440px;max-height:44vh;overflow:auto'
 panel.innerHTML='<summary>Проверка игровой сцены</summary><p>Отдельное сохранение художественного стенда.</p><button id="art-reset">Новая тестовая сессия</button> <button id="art-inspect">Обновить диагностику</button><pre id="art-report"></pre>'
-document.body.append(panel)
+if(!options.has('human-test'))document.body.append(panel)
 const state=()=>_roots.get(document.querySelector('canvas')!)!.store.getState()
 const control=()=>state().controls as ComponentRef<typeof OrbitControls>
 const pose=(angle=.64,polar=1.1,zoom=1)=>{
@@ -60,11 +62,11 @@ function inspect(){
     if(o.name==='keeper-sign'||o.name==='frontend-universe-sign')signs[o.name]={...o.userData,emission:((o as Mesh).material as MeshStandardMaterial).emissiveIntensity}
   })
   const aurora=s.scene.getObjectByName('art-aurora') as Mesh<import('three').BufferGeometry,import('three').ShaderMaterial>|undefined
-  const data={auroraStrength:aurora?.material.uniforms.strength.value,visual:s.scene.getObjectByName('art-celebration')?.userData,camera:{position:s.camera.position.toArray(),target:control().target.toArray(),zoom:(s.camera as OrthographicCamera).zoom/Math.min(s.size.width/framing.width,s.size.height/framing.height)},lamps,ids,signs,plays,snow:s.scene.getObjectByName('falling-snow')?.userData,awake:s.scene.getObjectByName('living-art-town')?.userData,progress:document.querySelector('.progress p')?.textContent,mode:document.querySelector('.island-exploration')?.getAttribute('data-finale-mode'),tap:point('lamp-switch'),render:{...s.gl.info.render,...s.gl.info.memory}}
-  document.querySelector('#art-report')!.textContent=JSON.stringify(data,null,2);return data
+  const data={auroraStrength:aurora?.material.uniforms.strength.value,visual:s.scene.getObjectByName('art-celebration')?.userData,camera:{position:s.camera.position.toArray(),target:control().target.toArray(),zoom:(s.camera as OrthographicCamera).zoom/Math.min(s.size.width/framing.width,s.size.height/framing.height)},lamps,ids,signs,plays,playedIds:[...playedIds],snow:s.scene.getObjectByName('falling-snow')?.userData,awake:s.scene.getObjectByName('living-art-town')?.userData,progress:document.querySelector('.progress p')?.textContent,mode:document.querySelector('.island-exploration')?.getAttribute('data-finale-mode'),tap:point('lamp-switch'),points:options.has('manual-play')?Object.fromEntries(artSecretBindings.map(b=>[b.id,point(b.id)])):undefined,render:{...s.gl.info.render,...s.gl.info.memory}}
+  panel.querySelector('#art-report')!.textContent=JSON.stringify(data,null,2);return data
 }
-document.querySelector<HTMLButtonElement>('#art-inspect')!.onclick=inspect
-document.querySelector<HTMLButtonElement>('#art-reset')!.onclick=()=>{native.removeItem(previewKey);location.reload()}
+panel.querySelector<HTMLButtonElement>('#art-inspect')!.onclick=inspect
+panel.querySelector<HTMLButtonElement>('#art-reset')!.onclick=()=>{native.removeItem(previewKey);location.reload()}
 const tap=(id:SecretId,drag=false)=>{
   const p=point(id);if(!p)throw Error(`Нет видимой части ${id}`)
   const canvas=state().gl.domElement
@@ -79,7 +81,13 @@ function geometrySnapshot(){
  })
  return JSON.stringify(values)
 }
-Object.assign(window,{artFixture:{state,pose,point,tap,inspect,geometrySnapshot,previewKey,finaleView:artFinaleView,bindings:artSecretBindings,position:artSecretPosition,
+// Снимок после реального кадра R3F, до очистки буфера WebGL браузером.
+const capture=()=>new Promise<string>(resolve=>{
+  const off=addAfterEffect(()=>{off();resolve(state().gl.domElement.toDataURL('image/png'))})
+  state().invalidate()
+})
+const captureButton=document.createElement('button');captureButton.textContent='Скачать кадр сцены';captureButton.onclick=async()=>{const a=document.createElement('a');a.href=await capture();a.download=`art-scene-${document.querySelector('.island-exploration')?.getAttribute('data-finale-mode')}-${Date.now()}.png`;a.click()};panel.insertBefore(captureButton,panel.querySelector('pre'))
+Object.assign(window,{artFixture:{state,pose,point,tap,inspect,geometrySnapshot,capture,previewKey,finaleView:artFinaleView,bindings:artSecretBindings,position:artSecretPosition,
   unmount(){const gl=state().gl;root.unmount();return gl},
   remount(){root=createRoot(document.getElementById('root')!);render()},
   motion(value:boolean){reduced=value;motion.dispatchEvent(new Event('change'))},

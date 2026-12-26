@@ -21,9 +21,10 @@ export function FinaleDirector({ finale, port, origin, view }: { view?:FinaleVie
   useFrame(() => {
     const state = finale.getSnapshot(), control = port.current, start = origin.current
     if (!control || !start || state.mode === 'exploring') return
-    finale.tick(performance.now())
+    finale.tick(performance.now(), state.run)
     const next = finale.getSnapshot(), visual = finale.visual.current
     if (next.mode === 'playing' || applied.current !== next.run) {
+      if (next.mode === 'festive') control.lock(true)
       if(view){control.apply(finaleCameraPose(start,view,visual.reduced?1:visual.camera,size.width,size.height))}else{
       const a = new Spherical().setFromVector3(new Vector3(...start.position).sub(new Vector3(...start.target)))
       const b = new Spherical().setFromVector3(new Vector3(11, 10, 14).sub(new Vector3(...start.target)))

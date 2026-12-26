@@ -1,0 +1,289 @@
+PASS Спящий город: 7 доступных деталей, drag/cancel/multitouch не меняют прогресс
+PASS Семь реакций: реальные выборы, промежуточный и конечный уровни, повтор и независимость
+PASS Перезагрузка: все 7 состояний восстановлены, другой порядок первого дома
+PASS Reduced motion: найденная деталь сразу в постоянном состоянии
+PASS Праздничные детали доступны, повтор не меняет счётчик
+Кадров: 35
+Ошибки: []
+Ракурсы:
+[
+  {
+    "id": "lamp-switch",
+    "label": "sleeping",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "woodpile",
+    "label": "sleeping",
+    "view": {
+      "angle": 1.0471975511965976,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "bakery-bell",
+    "label": "sleeping",
+    "view": {
+      "angle": 0.2617993877991494,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "weathercock",
+    "label": "sleeping",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": false
+  },
+  {
+    "id": "tree-plug",
+    "label": "sleeping",
+    "view": {
+      "angle": 1.0471975511965976,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "mitten",
+    "label": "sleeping",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "frozen-bell",
+    "label": "sleeping",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "woodpile",
+    "label": "before activation",
+    "view": {
+      "angle": 1.0471975511965976,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "weathercock",
+    "label": "before activation",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": false
+  },
+  {
+    "id": "bakery-bell",
+    "label": "before activation",
+    "view": {
+      "angle": 0.2617993877991494,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "tree-plug",
+    "label": "before activation",
+    "view": {
+      "angle": 1.0471975511965976,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "mitten",
+    "label": "before activation",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "frozen-bell",
+    "label": "before activation",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "lamp-switch",
+    "label": "before activation",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "lamp-switch",
+    "label": "restored",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "woodpile",
+    "label": "restored",
+    "view": {
+      "angle": 1.0471975511965976,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "bakery-bell",
+    "label": "restored",
+    "view": {
+      "angle": 0.2617993877991494,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "weathercock",
+    "label": "restored",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": false
+  },
+  {
+    "id": "tree-plug",
+    "label": "restored",
+    "view": {
+      "angle": 1.0471975511965976,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "mitten",
+    "label": "restored",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "frozen-bell",
+    "label": "restored",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "weathercock",
+    "label": "reverse",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": false
+  },
+  {
+    "id": "woodpile",
+    "label": "reverse",
+    "view": {
+      "angle": 1.0471975511965976,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "mitten",
+    "label": "reduced",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "lamp-switch",
+    "label": "festive",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "woodpile",
+    "label": "festive",
+    "view": {
+      "angle": 1.0471975511965976,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "bakery-bell",
+    "label": "festive",
+    "view": {
+      "angle": 0.2617993877991494,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "weathercock",
+    "label": "festive",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": false
+  },
+  {
+    "id": "tree-plug",
+    "label": "festive",
+    "view": {
+      "angle": 1.3089969389957472,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "mitten",
+    "label": "festive",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  },
+  {
+    "id": "frozen-bell",
+    "label": "festive",
+    "view": {
+      "angle": 0,
+      "polar": 1.1
+    },
+    "hasOccludedView": true
+  }
+]

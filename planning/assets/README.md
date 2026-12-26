@@ -72,3 +72,20 @@
 Внешние ассеты, зависимости, шрифты или звуки в секции 4 не добавлены. Музыка не включена.
 
 После замечания о тесноте: собственный `GardenDetails` в `TownLandscape.tsx` добавляет три кашпо с ягодными кустами и снегом, скамейку, короткую оградку и два пенька. Используются прежние общие материалы/примитивы. Радиус острова и размещения обновлены в `art-layout.ts`; внешних ресурсов и новых игровых идентификаторов нет. Снимки новой композиции — `evidence/review-spacing/` изменения 05.
+
+## Индивидуальные звуковые отклики — изменение 06, задача 2.7
+
+26.12.2026 пользователь разрешил готовые Foley-эффекты вместо недоступного исходника Sound и предоставил официальные архивы `kenney_rpg-audio.zip` и `kenney_impact-sounds.zip`. В обоих архивах проверены `License.txt`: Kenney Vleugels / Kenney, Creative Commons Zero ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)); личные и коммерческие проекты разрешены, атрибуция необязательна. Копии условий поставляются: [RPG Audio](../../public/audio/Kenney-RPG-Audio-LICENSE.txt), [Impact Sounds 1.0](../../public/audio/Kenney-Impact-Sounds-LICENSE.txt). Источники: [RPG Audio](https://kenney.nl/assets/rpg-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds). Новых музыкальных ресурсов нет; прежний lamp-switch.wav не изменён.
+
+Для шести новых файлов исходные OGG декодированы в Chrome Web Audio на 44 100 Гц, стереоканалы усреднены до mono, отдельные клипы нормализованы к пику 0,60 с входным fade 4 мс и хвостовым fade 25 мс. Составные эффекты сведены по указанным смещениям/коэффициентам, затем повторно нормализованы и обработаны теми же fade. Экспорт PCM16 WAV. Howler применяет прежнюю громкость 0,45 ко всем эффектам. Звуки — стилизованные Foley-отклики.
+
+| Локальный ресурс | Фактический оригинал (относительно Audio/ архива) | Монтаж | Длительность |
+| --- | --- | --- | --- |
+| [woodpile.wav](../../public/audio/woodpile.wav) | Impact Sounds: impactPlank_medium_000.ogg, impactWood_medium_000.ogg | Деревянный удар и второй удар +0,12 с, 0,55 | 0,779 с |
+| [bakery-bell.wav](../../public/audio/bakery-bell.wav) | Impact Sounds: impactBell_heavy_001.ogg | Одиночный удар колокольчика, естественный хвост | 1,741 с |
+| [weathercock.wav](../../public/audio/weathercock.wav) | RPG Audio: creak3.ogg, metalClick.ogg | Скрип и металлический щелчок +0,20 с, 0,43 | 0,646 с |
+| [tree-plug.wav](../../public/audio/tree-plug.wav) | RPG Audio: metalLatch.ogg; Impact Sounds: impactGlass_light_000.ogg | Щелчок защёлки и лёгкий стеклянный отклик +0,12 с, 0,50 | 0,328 с |
+| [mitten.wav](../../public/audio/mitten.wav) | Impact Sounds: footstep_snow_000.ogg; RPG Audio: cloth2.ogg | Хруст снега 0,70 и ткань +0,08 с, 1,00 | 0,495 с |
+| [frozen-bell.wav](../../public/audio/frozen-bell.wav) | Impact Sounds: impactGlass_heavy_001.ogg, impactBell_heavy_002.ogg | Стеклянный удар как стилизация льда и короткий звон +0,19 с, 0,55 | 0,887 с |
+
+Архивы и кандидаты не входят в поставку. Код обработки сохранён в evidence/section-2/foley-conversion.html изменения 06 (для повторения положить исходные OGG из указанных архивов рядом с копией страницы на тестовом сервере). Проверены 7 локальных WAV, HTTP 200 и декодирование под /happy-new-year/, индивидуальная маршрутизация и отсутствие автозвука. Аудиометрия: шесть новых файлов без клиппинга, peak от −8,5 до −4,4 dBFS, RMS от −28,5 до −21,2 dBFS. Независимое слуховое прослушивание агенту недоступно; субъективная оценка пользователем рекомендуется. См. [отчёт](../../openspec/changes/archive/2026-12-26-06-complete-greeting/verification-section-2.md).

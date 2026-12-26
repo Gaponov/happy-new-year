@@ -18,6 +18,7 @@ header { position: absolute; z-index: 1; top: 28px; left: 32px; display: flex; a
 .controls-help dl > div + div { margin-top: 20px; }
 .controls-help dt { margin-bottom: 5px; font-size: 10px; text-transform: uppercase; letter-spacing: .15em; color: #cad7e9; }
 .controls-help dd { margin: 0; }
+ .selection:empty { margin: 0; padding: 0; min-height: 0; border: 0; }
 .selection { margin: 28px 0 0; padding-top: 20px; border-top: 1px solid #9aafca30; color: #e7cca0; font-size: 14px; line-height: 1.6; min-height: 90px; }
 @media (max-width: 1100px) and (min-width: 761px) {
   header { left: 24px; font-size: 9px; }
@@ -42,18 +43,22 @@ header { position: absolute; z-index: 1; top: 28px; left: 32px; display: flex; a
 }
 .progress { margin-top: 20px; font-family: system-ui, sans-serif; color: #e7cca0; }
 .progress p { margin: 0 0 6px; font-size: 24px; }
-.progress small { font-size: 11px; color: #9aafca; }
-.sound-toggle { margin-top: 18px; padding: 8px 12px; color: #e7cca0; background: #182b44; border: 1px solid #71849c; border-radius: 6px; cursor: pointer; }
-.sound-toggle:focus-visible { outline: 2px solid #ffe4a0; outline-offset: 4px; }
+
+.sound-toggle, .hint-button { margin-top: 18px; padding: 8px 12px; color: #e7cca0; background: #182b44; border: 1px solid #71849c; border-radius: 6px; cursor: pointer; }
+.sound-toggle:focus-visible, .hint-button:focus-visible { outline: 2px solid #ffe4a0; outline-offset: 4px; }
+.search-hint .hint-button { margin-top: 12px; }
+.hint-message { color: #e7cca0; font: 13px/1.5 system-ui, sans-serif; margin: 8px 0 0; }
+.hint-message:empty { margin: 0; }
+@media (max-width: 760px) { .search-hint { text-align: center; } .controls-help > .search-intro { display: block; text-align: center; margin-bottom: 14px; } }
 .storage-status { font: 12px/1.5 system-ui, sans-serif; color: #e7cca0; }
 @media (max-width: 760px) { .progress { text-align: center; } .sound-toggle { display: block; margin-inline: auto; } }
-.prototype-controls { margin-top: 20px; font: 12px/1.5 system-ui, sans-serif; }
-.prototype-controls small { display: block; color: #9aafca; margin-bottom: 8px; }
-.prototype-controls button { width: 100%; padding: 10px 12px; color: #ffe3ad; background: #203450; border: 1px solid #9a845e; border-radius: 6px; cursor: pointer; font: inherit; }
-.prototype-controls button:focus-visible { outline: 2px solid #ffe4a0; outline-offset: 4px; }
-.prototype-controls p { color: #e7cca0; margin-bottom: 0; min-height: 18px; }
+.game-controls { margin-top: 20px; font: 12px/1.5 system-ui, sans-serif; }
+.game-controls button + button { margin-top: 8px; }
+.game-controls button { width: 100%; padding: 10px 12px; color: #ffe3ad; background: #203450; border: 1px solid #9a845e; border-radius: 6px; cursor: pointer; font: inherit; }
+.game-controls button:focus-visible { outline: 2px solid #ffe4a0; outline-offset: 4px; }
+.game-controls p { color: #e7cca0; margin-bottom: 0; min-height: 18px; }
 .finale-greeting { position: absolute; z-index: 1; bottom: 3%; left: 50%; transform: translateX(-50%); width: min(94%, 610px); text-align: center; padding: 14px 18px; background: linear-gradient(transparent, #071326d9); pointer-events: none; text-shadow: 0 2px 8px #071326; }
 .finale-greeting p { font-size: 13px; line-height: 1.5; margin: 6px 0; color: #d3deef; }
 .finale-greeting h2 { font-weight: normal; font-size: clamp(17px, 1.7vw, 26px); color: #ffe1a0; margin: 12px 0 0; }
 @media (min-width: 761px) and (max-height: 880px) { .exploration-sidebar { top: 100px; transform: none; max-height: calc(100svh - 112px); overflow-y: auto; padding: 5px; } .controls-help p { margin-bottom: 14px; } .controls-help dl > div + div { margin-top: 12px; } .selection { margin-top: 14px; padding-top: 12px; } }
-@media (max-width: 760px) { .finale-greeting { bottom: 0; padding: 8px; } .finale-greeting p { font-size: 11px; } .prototype-controls { max-width: 280px; margin-inline: auto; } }
+@media (max-width: 760px) { .finale-greeting { bottom: 0; padding: 8px; } .finale-greeting p { font-size: 11px; } .game-controls { max-width: 280px; margin-inline: auto; } }

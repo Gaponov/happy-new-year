@@ -1,3 +1,6 @@
+import type { SecretId } from '../../../shared/config/secrets/index.ts'
+export type { SecretId } from '../../../shared/config/secrets/index.ts'
+
 export type Point = [number, number, number]
 export const houses = [
   { id: 'first-house', position: [-1.6, 0, -1.5] as Point, height: 1.65, color: '#667f9c' },
@@ -12,5 +15,4 @@ export const secrets = [
   { id: 'tree-plug', name: 'Штекер у ёлки', position: [0.65, 0.16, -0.5] as Point, shape: 'plug' },
   { id: 'mitten', name: 'Варежка в сугробе', position: [1.4, 0.25, -2.8] as Point, shape: 'mitten' },
   { id: 'frozen-bell', name: 'Замёрзший колокольчик', position: [2.85, 0.25, -1.1] as Point, shape: 'ice' },
-] as const
-export type SecretId = typeof secrets[number]['id']
+] as const satisfies readonly { id: SecretId; name: string; position: Point; shape: string }[]

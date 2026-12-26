@@ -4,7 +4,9 @@ import type { ComponentRef } from 'react'
 import type { OrbitControls } from '@react-three/drei'
 import { OrthographicCamera, Vector2, Vector3 } from 'three'
 import { greetingKey } from '../../src/shared/lib/storage'
-import { App } from '../../src/app/ui/App'
+import { GreetingPage } from '../../src/pages/greeting'
+import { WinterTown } from '../../src/entities/winter-town'
+const App=()=> <GreetingPage scene={{town:WinterTown,framing:{width:15,height:12,target:[0,.65,0]},finaleView:null}}/>
 import { secrets } from '../../src/entities/winter-town'
 import { pickDetail } from '../../src/features/explore-island/model/picking'
 import '../../src/app/styles/index.css'
@@ -167,12 +169,14 @@ async function run() {
       const p = project(detail.position)
       await tap(p.x,p.y); assert(output()?.includes(detail.name),`Нет выбора: ${detail.id}`)
       const node = selectedNode(); await tap(p.x,p.y)
-      assert(selectedNode() !== node && output()?.includes(detail.name),`Нет повторного выбора: ${detail.id}`)
+      assert(selectedNode() === node && output()?.includes(detail.name),`Повтор изменил сообщение: ${detail.id}`)
       report.push(`  ${detail.id}: открыт; перекрытый ракурс ${blocked ? 'найден' : 'нет'}`)
     }
   })
-  await step('Постоянный результат: одна находка после выбора всех деталей', () => {
-    assert(document.querySelector('.progress p')?.textContent === '1 из 7', 'Неверный прогресс')
+  await step('Постоянный результат: семь находок, сброс и новая находка', async () => {
+    assert(document.querySelector('.progress p')?.textContent === '7 из 7', 'Неверный прогресс')
+    const click=(label:string)=>[...document.querySelectorAll('button')].find(b=>b.textContent===label)!.click()
+    click('Пропустить');await delay();const confirm=window.confirm;window.confirm=()=>true;try{click('Начать заново')}finally{window.confirm=confirm}await delay();pose();const p=project(secrets[0].position);await tap(p.x,p.y)
     const town=state.scene.getObjectByName('awakening-lights')!
     assert(town.userData.awakened === true, 'Фонари потеряли состояние')
   })
@@ -206,7 +210,7 @@ async function run() {
     const p=lampPoint(); const node=selectedNode()
     pointer('pointerdown',p.x,p.y); key('keydown','ArrowRight'); key('keyup','ArrowRight',window); pointer('pointerup',p.x,p.y); await delay()
     assert(selectedNode()===node,'Совмещённый ввод выбрал деталь')
-    pose(); await tap(p.x,p.y); assert(selectedNode()!==node,'Следующий клик не работает')
+    pose(); await tap(p.x,p.y); assert(selectedNode()===node&&output()?.includes(secrets[0].name),'Повтор изменил сообщение')
   })
   await delay(1900)
   await step('Demand: неподвижная сцена прекращает кадры', async () => {

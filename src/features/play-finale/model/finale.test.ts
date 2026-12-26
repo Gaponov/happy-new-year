@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import { createFinale, duration, visualAt } from './finale.ts'
 
 test('повторный запуск, завершение и возврат идемпотентны', () => {
-  const f = createFinale(); assert.equal(f.reset(), false)
+  const f = createFinale(); assert.equal(f.reset(), true)
   assert.equal(f.start(false), true); assert.equal(f.start(false), false)
   f.tick(0); f.tick(duration); assert.equal(f.getSnapshot().mode, 'festive')
   const result = f.visual.current; f.skip(); f.tick(99_000); assert.equal(f.visual.current, result)
   assert.equal(f.start(false), false); assert.equal(f.reset(), true); assert.equal(f.visual.current.active, false)
-  assert.equal(f.start(false), true); assert.equal(f.getSnapshot().run, 2)
+  assert.equal(f.start(false), true); assert.equal(f.getSnapshot().run, 4)
 })
 test('пропуск каждой фазы совпадает с естественным результатом и не откатывается', () => {
   for (const time of [0, 1000, 3000, 6000, 9000, 11000]) {
@@ -41,4 +41,44 @@ test('камера достигает общего ракурса до волн�
   assert.equal(moving.wave, 0); assert.equal(moving.decorations, 0)
   assert.equal(visualAt(2800).camera, 1); assert.equal(visualAt(2800).wave, 0)
   for (const time of [3200, 5200, 8000, duration]) assert.equal(visualAt(time).camera, 1)
+})
+
+
+test('подготовка последней реакции, пауза, пропуск, восстановление и повтор с новым токеном', () => {
+  const f = createFinale(), source: [number,number,number] = [1,2,3]
+  f.start(false, source, 1800)
+  const run = f.getSnapshot().run
+  f.tick(0,run);f.tick(900,run)
+  assert.equal(f.visual.current.preparation,900)
+  assert.equal(f.visual.current.active,false)
+  f.setHidden(true);f.tick(100000,run);f.setHidden(false);f.tick(100001,run)
+  assert.equal(f.visual.current.preparation,900)
+  f.tick(100901,run);assert.equal(f.visual.current.elapsed,0)
+  f.tick(112901,run);assert.equal(f.getSnapshot().mode,'festive')
+  assert.deepEqual(f.visual.current,visualAt(duration,false,source))
+  assert.equal(f.replay(false),true);assert.equal(f.replay(false),false)
+  const replay=f.getSnapshot().run
+  f.tick(200000,run);f.skip(run);f.setReduced(true,run)
+  assert.equal(f.getSnapshot().mode,'playing')
+  assert.equal(f.reset(),false)
+  f.skip(replay);assert.equal(f.getSnapshot().mode,'festive')
+  f.reset();assert.equal(f.restore(source),true)
+  assert.deepEqual(f.visual.current,visualAt(duration,false,source))
+  assert.equal(f.getSnapshot().mode,'festive')
+  f.reset();f.start(false,source,1800);f.skip()
+  assert.deepEqual(f.visual.current,visualAt(duration,false,source))
+})
+
+test('смена настройки в подготовке и callback старого прохождения после reset',()=>{
+  const f=createFinale(), p:[number,number,number]=[5,1,2]
+  f.start(false,p,2100)
+  const old=f.getSnapshot().run
+  f.tick(0,old);f.tick(400,old);f.setReduced(true,old)
+  assert.deepEqual(f.visual.current,visualAt(duration,true,p))
+  f.reset();f.start(false,p,2100)
+  const run=f.getSnapshot().run
+  f.skip(old);f.setReduced(true,old);f.tick(100000,old)
+  assert.equal(f.getSnapshot().mode,'playing')
+  assert.equal(f.visual.current.preparation,0)
+  f.skip(run);assert.equal(f.getSnapshot().mode,'festive')
 })

@@ -1,45 +1,53 @@
 import { PCFShadowMap } from 'three'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { createAwakening } from '../../../features/awaken-secret'
-import { createSwitchAudio } from '../../../shared/lib/audio'
+import { createSecretAudio, secretAudioUrls } from '../../../shared/lib/audio'
 import { Canvas } from '@react-three/fiber'
-import { LivingArtTown, artFraming, artFinaleView, artSecretPosition, secrets, type SecretId, type TownViewProps } from '../../../entities/winter-town'
+import { LivingArtTown, artFraming, artFinaleView, artSecretPosition, reactionDurations, secrets, type SecretId, type TownViewProps } from '../../../entities/winter-town'
 import { createFinale, FinaleDirector } from '../../../features/play-finale'
 import type { SceneCameraPort, CameraPose, FinaleView } from '../../../shared/lib/scene-camera'
 import { ExplorationControls } from '../../../features/explore-island'
+import { SearchHint, useSearchHint } from '../../../features/search-hint'
+
+const hintCandidates = secrets.map(secret => secret.id)
+const openingHint = 'У фонаря возле входной арки есть выключатель. Попробуйте разбудить город.'
 
 export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,finaleView=artFinaleView}:{town?:ComponentType<TownViewProps>;finaleView?:FinaleView|null;framing?:{width:number;height:number;target:[number,number,number]}}={}) {
   const [awakening] = useState(() => createAwakening(() => window.localStorage))
-  const { progress, startedAt, status } = useSyncExternalStore(awakening.subscribe, awakening.getSnapshot)
-  const [finale] = useState(createFinale)
-  const { mode, phase } = useSyncExternalStore(finale.subscribe, finale.getSnapshot)
+  const { progress, startedAtBySecret, status, repeat, generation } = useSyncExternalStore(awakening.subscribe, awakening.getSnapshot)
+  const startedAt = startedAtBySecret['lamp-switch'] ?? null
+  const initialPose: CameraPose = { position: [9, 8, 12], target: framing.target, zoom: 1 }
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [finale] = useState(() => {
+    const model = createFinale()
+    const saved = awakening.getSnapshot().progress
+    const last = saved.foundSecrets.at(-1)
+    if (saved.finaleCompleted && last) model.restore(artSecretPosition(last), reduced())
+    return model
+  })
+  const { mode, phase, run } = useSyncExternalStore(finale.subscribe, finale.getSnapshot)
+  const hint = useSearchHint({found:progress.foundSecrets,candidates:hintCandidates,generation,exploring:mode==='exploring'})
+  const hintButton = useRef<HTMLButtonElement>(null)
   const port = useRef<SceneCameraPort | null>(null)
-  const origin = useRef<CameraPose | null>(null)
-  const [settled, setSettled] = useState(false)
-  const prototypeButton = useRef<HTMLButtonElement>(null)
+  const origin = useRef<CameraPose | null>(initialPose)
   const skipButton = useRef<HTMLButtonElement>(null)
-  const returnButton = useRef<HTMLButtonElement>(null)
+  const replayButton = useRef<HTMLButtonElement>(null)
+  const resetButton = useRef<HTMLButtonElement>(null)
   const wasMode = useRef(mode)
   useEffect(() => {
     if (wasMode.current === mode) return
-    ;(mode === 'playing' ? skipButton : mode === 'festive' ? returnButton : prototypeButton).current?.focus({ preventScroll: true })
+    ;(mode === 'playing' ? skipButton : mode === 'festive' ? replayButton : resetButton).current?.focus({ preventScroll: true })
     wasMode.current = mode
   }, [mode])
-  // ВРЕМЕННО: удалить обе команды и этот блок в 06-complete-greeting.
-  const showPrototype = () => {
-    if (finale.getSnapshot().mode !== 'exploring' || !port.current) return
-    origin.current = port.current.capture(); port.current.lock(true)
-    setSettled(true); setActive(null); setSelection(null)
-    finale.start(window.matchMedia('(prefers-reduced-motion: reduce)').matches,finaleView?artSecretPosition('lamp-switch'):undefined)
-  }
-  const returnToExploration = () => {
-    if (!finale.reset()) return
-    if (origin.current) port.current?.apply(origin.current)
-    port.current?.lock(false); setActive(null); setSelection(null)
-  }
+  useEffect(() => finale.subscribe(() => {
+    if (finale.getSnapshot().mode === 'festive') awakening.finish()
+  }), [awakening, finale])
   const awakened = progress.foundSecrets.includes('lamp-switch')
+  const count = progress.foundSecrets.length
+  const [discovered, setDiscovered] = useState<SecretId | null>(null)
+  const discoveryName = secrets.find(secret => secret.id === discovered)?.name
   useEffect(() => {
-    const audio = createSwitchAudio(`${import.meta.env.BASE_URL}audio/lamp-switch.wav`)
+    const audio = createSecretAudio(secretAudioUrls(import.meta.env.BASE_URL))
     awakening.attachAudio(audio)
     return () => { awakening.attachAudio(null); audio.dispose() }
   }, [awakening])
@@ -49,13 +57,44 @@ export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,fina
   const [selection, setSelection] = useState<{ id: SecretId; sequence: number } | null>(null)
   const [active, setActive] = useState<SecretId | null>(null)
   const select = useCallback((id: string) => {
-    if (finale.getSnapshot().mode === 'playing') return
+    const control = port.current
+    if (finale.getSnapshot().mode === 'playing' || !control) return
     const detail = secrets.find(secret => secret.id === id)
     if (!detail) return
-    if (awakening.select(detail.id)) setSettled(false)
+    if (finale.getSnapshot().mode === 'exploring') {
+      const result = awakening.select(detail.id)
+      if (!result.discovered) return
+      setDiscovered(detail.id)
+      if (result.becameLast) {
+        origin.current = control.capture()
+        control.lock(true)
+        setActive(null); setSelection(null)
+        finale.start(window.matchMedia('(prefers-reduced-motion: reduce)').matches, artSecretPosition(detail.id), reactionDurations[detail.id])
+        return
+      }
+      if (document.activeElement === hintButton.current) region.current?.focus({preventScroll:true})
+    } else awakening.repeat(detail.id)
     setActive(detail.id)
     setSelection(previous => ({ id: detail.id, sequence: (previous?.sequence ?? 0) + 1 }))
   }, [awakening, finale])
+  const replay = () => {
+    if (finale.getSnapshot().mode !== 'festive' || !port.current) return
+    origin.current = port.current.capture()
+    port.current.lock(true)
+    setActive(null); setSelection(null); setDiscovered(null)
+    awakening.settle()
+    finale.replay(reduced())
+  }
+  const reset = () => {
+    const control = port.current
+    if (finale.getSnapshot().mode === 'playing' || !control || !window.confirm('Начать заново? Все найденные секреты будут сброшены.')) return
+    control.lock(true)
+    awakening.reset(); finale.reset()
+    setActive(null); setSelection(null); setDiscovered(null)
+    origin.current = initialPose
+    control.apply(initialPose); control.lock(false)
+    region.current?.focus({preventScroll:true})
+  }
   useEffect(() => {
     const pointer = () => { keyboardInput.current = false; setKeyboardFocus(false) }
     const keyboard = (event: KeyboardEvent) => {
@@ -68,19 +107,19 @@ export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,fina
       document.removeEventListener('keydown', keyboard, true)
     }
   }, [])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!selection) return
     const timeout = window.setTimeout(() => setActive(null), 900)
     return () => window.clearTimeout(timeout)
   }, [selection])
   return <section data-finale-mode={mode} className="island-exploration" aria-label="Исследование зимнего острова">
-    <div ref={region} className="scene" data-keyboard-focus={keyboardFocus} tabIndex={0} role="group" aria-label="Обзор зимнего города" aria-describedby="camera-help"
+    <div ref={region} className="scene" data-keyboard-focus={keyboardFocus} tabIndex={mode === 'playing' ? -1 : 0} role="group" aria-label="Обзор зимнего города" aria-describedby="camera-help"
       onFocus={() => setKeyboardFocus(keyboardInput.current)}
       onBlur={() => setKeyboardFocus(false)}
-      onKeyDown={event => { if (event.key !== 'Tab') setKeyboardFocus(true) }}>
+      onKeyDown={event => { if (mode !== 'playing' && event.key !== 'Tab') setKeyboardFocus(true) }}>
       <span className="keyboard-focus-hint" aria-hidden="true">Управление камерой · стрелки и + / −</span>
       <Canvas shadows={finaleView?{type:PCFShadowMap}:false} orthographic camera={{ position: [9, 8, 12], near: 0.1, far: 100, zoom: 1 }} frameloop="demand" dpr={[1, 2]} fallback={<p>Для просмотра острова нужен браузер с поддержкой WebGL.</p>}>
-        <TownView active={active} awakened={awakened} startedAt={settled ? null : startedAt} celebration={finale.visual} />
+        <TownView active={active} awakened={awakened} key={generation} startedAt={startedAt} foundSecrets={progress.foundSecrets} startedAtBySecret={startedAtBySecret} previewAll={false} echo={mode==='festive'?repeat:null} celebration={finale.visual} />
         <ExplorationControls region={region} onSelect={select} blocked={mode === 'playing'} festive={mode === 'festive'} port={port} framing={framing} />
         <FinaleDirector finale={finale} port={port} origin={origin} view={finaleView??undefined} />
       </Canvas>
@@ -93,25 +132,24 @@ export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,fina
     <aside className="exploration-sidebar" aria-label="Управление и находки">
       <div id="camera-help" className="controls-help">
         <h2>Присмотритесь</h2>
-        <p>{mode === 'playing' ? 'Город поднимается к звёздам. Управление вернётся после превращения.' : mode === 'festive' ? 'Праздничный мир открыт для исследования.' : awakened ? 'Огоньки проснулись. Продолжайте рассматривать город.' : 'У фонаря возле входной арки есть выключатель. Попробуйте разбудить город.'}</p>
+        <p className="search-intro">{mode === 'playing' ? 'Город поднимается к звёздам. Управление вернётся после превращения.' : mode === 'festive' ? 'Праздничный мир открыт для исследования.' : count === 0 ? openingHint : 'Продолжайте исследовать город.'}</p>
         <dl>
           <div><dt>Мышь</dt><dd>Тяните — обзор<br />Колесо — масштаб</dd></div>
           <div><dt>Клавиатура</dt><dd>Tab — фокус на острове<br />← → — вращение<br />↑ ↓ — наклон<br />+ / − — масштаб</dd></div>
           <div><dt>Касание</dt><dd>Один палец — обзор<br />Два — масштаб</dd></div>
         </dl>
       </div>
-      <div className="progress"><p aria-label="Найдено секретов">{progress.foundSecrets.length} из 7</p><small>В этой версии доступен один секрет</small></div>
+      <div className="progress"><p aria-label={`Найдено секретов: ${count} из ${hintCandidates.length}`}>{count} из {hintCandidates.length}</p></div>
+      <SearchHint {...hint} buttonRef={hintButton} />
       <button className="sound-toggle" type="button" aria-pressed={progress.soundEnabled} onClick={awakening.toggleSound}>Звук: {progress.soundEnabled ? 'включён' : 'выключен'}</button>
-      {/* ВРЕМЕННО: обе кнопки прототипа и обработчики удалить в 06-complete-greeting. */}
-      <div className="prototype-controls">
-        <small>Демонстрация прототипа</small>
-        {mode === 'exploring' && <button ref={prototypeButton} type="button" onClick={showPrototype}>Показать прототип финала</button>}
-        {mode === 'playing' && <button ref={skipButton} type="button" onClick={finale.skip}>Пропустить</button>}
-        {mode === 'festive' && <button ref={returnButton} type="button" onClick={returnToExploration}>Вернуться к исследованию</button>}
+      <div className="game-controls">
+        {mode === 'playing' && <button ref={skipButton} type="button" onClick={() => finale.skip(run)}>Пропустить</button>}
+        {mode === 'festive' && <button ref={replayButton} type="button" onClick={replay}>Повторить финал</button>}
+        {mode !== 'playing' && <button ref={resetButton} type="button" onClick={reset}>Начать заново</button>}
         <p role="status" aria-live="polite">{phase}</p>
       </div>
       {status && <p className="storage-status" role="status">{status}</p>}
-      <p className="selection" aria-live="polite" aria-atomic="true" key={selection?.sequence}>{mode === 'playing' ? 'Идёт демонстрация финала; находки не меняются.' : mode === 'festive' ? 'Это прототип праздничного мира. Игровое прохождение ещё не завершено.' : selection ? `${selection.id === 'lamp-switch' ? 'Город стал теплее! Вы нашли: ' : 'Вы заметили: '}${secrets.find(detail => detail.id === selection.id)?.name}` : awakened ? 'Фонари уже горят. Можно продолжить осмотр острова.' : 'Присмотритесь к выключателю на фонаре у входной арки.'}</p>
+      <p className="selection" role="status" aria-live="polite" aria-atomic="true">{mode !== 'festive' && discoveryName ? `Найден секрет: ${discoveryName}. ${count} из ${hintCandidates.length}.` : ''}</p>
     </aside>
   </section>
 }

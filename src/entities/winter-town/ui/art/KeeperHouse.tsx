@@ -45,13 +45,15 @@ function outline(points: [number, number][]) {
   const s = new Shape(); points.forEach(([x, y], i) => { if (i) s.lineTo(x, y); else s.moveTo(x, y) }); s.closePath(); return s
 }
 
-function WindowFrame({ at, rotation = 0, festive, level }: { at: Point; rotation?: number; festive: boolean;level?:LightLevel }) {
-  const mat=useRef<MeshStandardMaterial>(null)
+function WindowFrame({ at, rotation = 0, festive, level, fireLevel }: { fireLevel?:LightLevel;at: Point; rotation?: number; festive: boolean;level?:LightLevel }) {
+  const mat=useRef<MeshStandardMaterial>(null),flame=useRef<Group>(null)
+  useFrame(()=>{if(flame.current&&fireLevel){const t=fireLevel.current;flame.current.visible=t>0;flame.current.scale.set(1,Math.max(.01,t),1)}})
   const colors=useMemo(()=>[new Color('#273c58'),new Color('#edb76c')],[])
   useFrame(()=>{if(mat.current&&level){const v=level.current;mat.current.color.lerpColors(colors[0],colors[1],v);mat.current.emissive.set('#ffae45');mat.current.emissiveIntensity=v*.9}})
   return <group position={at} rotation={[0, rotation, 0]}>
     <SoftBox at={[0, 0, -.015]} size={[.66, .76, .13]} color={timber} />
     <mesh position={[0, 0, .058]}><planeGeometry args={[.48, .57]} /><meshStandardMaterial ref={mat} color={festive ? '#edb76c' : '#273c58'} emissive={festive ? '#ffae45' : '#294366'} emissiveIntensity={festive ? .9 : .08} roughness={.35} /></mesh>
+    {fireLevel&&<group ref={flame} position={[-.11,-.16,.071]} visible={false} userData={{pickThrough:true}}>{[-.025,.025].map((x,i)=><mesh key={x} position={[x,.025,0]} scale={[.035,.09+i*.025,.012]}><sphereGeometry args={[1,8,6]}/><meshStandardMaterial color="#ffca7b" emissive="#ff8c35" emissiveIntensity={2}/></mesh>)}</group>}
     <SoftBox at={[0, 0, .095]} size={[.045, .62, .05]} color={trim} radius={.01} />
     <SoftBox at={[0, -.02, .095]} size={[.52, .04, .05]} color={trim} radius={.01} />
     <SoftBox at={[0, -.4, .08]} size={[.82, .13, .26]} color={trim} />
@@ -99,14 +101,14 @@ function StudyGarland({level,side=1}:{level?:LightLevel;side?:number}) {
   </group>
 }
 
-export function KeeperLantern({ festive = false, position = [-1.8, 0, 1.6], glowing = festive, showSwitch = true, level }: { festive?: boolean; position?: Point; glowing?: boolean; showSwitch?: boolean; level?:LightLevel }) {
+export function KeeperLantern({ festive = false, position = [-1.8, 0, 1.6], glowing = festive, showSwitch = true, level, echo }: { echo?:LightLevel;festive?: boolean; position?: Point; glowing?: boolean; showSwitch?: boolean; level?:LightLevel }) {
   const bulb=useRef<MeshStandardMaterial>(null),light=useRef<PointLight>(null),lever=useRef<Group>(null)
   const colors=useMemo(()=>[new Color('#68788b'),new Color('#ffda92')],[])
   useFrame(()=>{
     if(!level)return
     const v=level.current
-    if(bulb.current){bulb.current.emissiveIntensity=v*2;bulb.current.color.lerpColors(colors[0],colors[1],v)}
-    if(light.current)light.current.intensity=v*4
+    if(bulb.current){bulb.current.emissiveIntensity=v*2*(1+.35*Math.abs(echo?.current??0));bulb.current.color.lerpColors(colors[0],colors[1],v)}
+    if(light.current)light.current.intensity=v*4*(1+.25*Math.abs(echo?.current??0))
     if(lever.current)lever.current.rotation.x=.3-v*.6
   })
   return <group position={position} name="keeper-study-lantern" userData={{ glowing }}>
@@ -123,7 +125,7 @@ export function KeeperLantern({ festive = false, position = [-1.8, 0, 1.6], glow
   </group>
 }
 
-export function KeeperHouse({ festive = false, variant = 'keeper', ground = true, lantern = true, shuttersOpen = false, signLevel, festiveLevel }: { festiveLevel?:LightLevel;signLevel?:LightLevel; festive?: boolean; variant?: 'keeper' | 'first-house' | 'bakery'; ground?: boolean; lantern?: boolean; shuttersOpen?: boolean }) {
+export function KeeperHouse({ festive = false, variant = 'keeper', ground = true, lantern = true, shuttersOpen = false, signLevel, festiveLevel, windowLevel, shuttersLevel, fireLevel }: { fireLevel?:LightLevel;shuttersLevel?:LightLevel;windowLevel?:LightLevel;festiveLevel?:LightLevel;signLevel?:LightLevel; festive?: boolean; variant?: 'keeper' | 'first-house' | 'bakery'; ground?: boolean; lantern?: boolean; shuttersOpen?: boolean }) {
   const roof = useMemo(roofSnow, [])
   const wall = useMemo(() => outline([[-1.2, .28], [1.2, .28], [1.2, 1.96], [0, 2.89], [-1.2, 1.96]]), [])
   const roofForm = useMemo(() => outline([[-1.58, 1.97], [0, 2.99], [1.58, 1.97], [1.58, 1.82], [0, 2.83], [-1.58, 1.82]]), [])
@@ -154,11 +156,11 @@ export function KeeperHouse({ festive = false, variant = 'keeper', ground = true
     {[2.57, 2.8, 3.03, 3.24].map((y, i) => <SoftBox key={y} at={[-.7, y, -.52]} size={[.48, .04, .5]} color={i % 2 ? '#99919b' : '#928c96'} radius={.01} />)}
     <SoftBox at={[-.7, 3.34, -.52]} size={[.65, .19, .65]} color={snow} radius={.08} />
     <SoftBox at={[-.7, 3.44, -.52]} size={[.24, .035, .24]} color="#4a4b60" radius={.012} />
-    {variant === 'bakery' ? <BakeryDisplay active={shuttersOpen} /> : <WindowFrame at={[-.72, 1.1, 1.1]} festive={festive} level={festiveLevel} />}
-    <WindowFrame at={[1.26, 1.12, -.3]} rotation={Math.PI / 2} festive={festive} level={festiveLevel} />
-    <WindowFrame at={[-1.26, 1.12, -.25]} rotation={-Math.PI / 2} festive={festive} level={festiveLevel} />
-    <WindowFrame at={[.62, 1.1, -1.1]} rotation={Math.PI} festive={festive} level={festiveLevel} />
-    <WindowFrame at={[-.62, 1.1, -1.1]} rotation={Math.PI} festive={festive} level={festiveLevel} />
+    {variant === 'bakery' ? <BakeryDisplay active={shuttersOpen} level={shuttersLevel} /> : <WindowFrame at={[-.72, 1.1, 1.1]} fireLevel={fireLevel} festive={festive} level={windowLevel??festiveLevel} />}
+    <WindowFrame at={[1.26, 1.12, -.3]} rotation={Math.PI / 2} festive={festive} level={windowLevel??festiveLevel} />
+    <WindowFrame at={[-1.26, 1.12, -.25]} rotation={-Math.PI / 2} festive={festive} level={windowLevel??festiveLevel} />
+    <WindowFrame at={[.62, 1.1, -1.1]} rotation={Math.PI} festive={festive} level={windowLevel??festiveLevel} />
+    <WindowFrame at={[-.62, 1.1, -1.1]} rotation={Math.PI} festive={festive} level={windowLevel??festiveLevel} />
     <group position={[.5, .37, 1.09]}>
       <mesh position={[0, 0, .01]} castShadow><extrudeGeometry args={[door, { depth: .1, bevelEnabled: true, bevelSize: .045, bevelThickness: .04, bevelSegments: 3 }]} /><meshStandardMaterial color={timber} roughness={.85} /></mesh>
       <mesh position={[0, .04, .13]} scale={[.82, .93, .2]}><extrudeGeometry args={[door, { depth: .04, bevelEnabled: false }]} /><meshStandardMaterial color="#704653" roughness={.83} /></mesh>
