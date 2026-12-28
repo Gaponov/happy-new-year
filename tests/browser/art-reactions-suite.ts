@@ -61,6 +61,16 @@ const tap=(id:SecretId,drag=false)=>{
 }
 const node=(name:string)=>{const o=s().scene.getObjectByName(name);assert(o,'Нет объекта '+name);return o}
 const near=(a:number,b:number)=>Math.abs(a-b)<.00001
+function houseLighting(id:'keeper'|'first-house'|'bakery',lit:boolean,garlandsLit=lit){
+ const emissions:number[]=[],bulbs:number[]=[]
+ node('art-object-'+id).traverse((o:any)=>{
+   if(o.name==='house-window-glass')emissions.push(o.material.emissiveIntensity)
+   if(o.parent?.name==='keeper-study-garland'&&o.userData.bulb!==undefined)bulbs.push(o.material.emissiveIntensity)
+ })
+ assert(emissions.length>0&&emissions.every(v=>lit?near(v,.9):near(v,0)),id+': окна')
+ assert(bulbs.length===34&&bulbs.every(v=>garlandsLit?near(v,1.8):near(v,0)),id+': гирлянды')
+}
+
 const bulbs=()=>Array.from(node('fir-bulb-instances').geometry.getAttribute('instanceGlow').array as Float32Array)
 const treePose=()=>JSON.stringify([node('fir-branches-0').scale.toArray(),...node('art-fir-garland').children.slice(0,2).map((o:any)=>o.morphTargetInfluences),Array.from(node('fir-bulb-instances').instanceMatrix.array)])
 const echoSignature=(id:SecretId)=>{
@@ -78,10 +88,10 @@ const echoSignature=(id:SecretId)=>{
 const equal=(a:number[],b:number[])=>a.length===b.length&&a.every((x,i)=>near(x,b[i]))
 function finalGeometry(id:SecretId){
  switch(id){
-  case 'lamp-switch':assert(inspect().lamps.every((n:number)=>n===2)&&inspect().signs['keeper-sign'].emission>0,'Лампы/вывеска');break
-  case 'woodpile':assert(node('stove-fire').visible&&near(node('stove-fire').scale.y,1)&&node('chimney-smoke').visible,'Огонь/дым');break
-  case 'weathercock':assert(near(node('weathercock-axis').rotation.y,1.25)&&node('roof-snow-pieces').children.every((o:any)=>o.position.y<-2),'Флюгер/снег');break
-  case 'bakery-bell':assert(near(node('bakery-shutter--1').rotation.y,-2)&&near(node('bakery-shutter-1').rotation.y,2)&&node('bakery-pastries').visible,'Ставни/выпечка');break
+  case 'lamp-switch':assert(inspect().lamps.every((n:number)=>n===2)&&near(inspect().signs['keeper-sign'].emission,level('weathercock')*1.35)&&near(inspect().signs['entrance-arch-sign'].emission,1.35),'Лампы/подсветка арки/независимость вывески');break
+  case 'woodpile':assert(node('stove-fire').visible&&near(node('stove-fire').scale.y,1)&&node('chimney-smoke').visible,'Огонь/дым');houseLighting('first-house',true);break
+  case 'weathercock':assert(near(node('weathercock-axis').rotation.y,1.25)&&node('roof-snow-pieces').children.every((o:any)=>o.position.y<-2),'Флюгер/снег');assert(node('art-object-keeper').getObjectByName('art-weathercock')===node('art-weathercock')&&!node('art-object-first-house').getObjectByName('art-weathercock'),'Родитель флюгера');houseLighting('keeper',true);assert(near(inspect().signs['keeper-sign'].emission,1.35),'Подсветка букв и рамки');break
+  case 'bakery-bell':assert(near(node('bakery-shutter--1').rotation.y,-2)&&near(node('bakery-shutter-1').rotation.y,2)&&node('bakery-pastries').visible,'Ставни/выпечка');houseLighting('bakery',true);break
   case 'tree-plug':assert(bulbs().every(n=>near(n,1))&&(inspect().mode==='festive'||!node('art-fir-star').visible),'Гирлянда/звезда');break
   case 'mitten':assert(node('snowman-body').visible&&near(node('snowman-body').position.y,0)&&near(node('snowman-waving-arm').rotation.z,1.15),'Снеговик/рука');break
   case 'frozen-bell':assert(!node('ice-cracks').visible&&!node('art-frozen-bell').children[1].visible&&node('stream-glints').visible,'Лёд/блики')
@@ -105,7 +115,7 @@ async function run(){
  await step('Спящий город: 7 доступных деталей, drag/cancel/multitouch не меняют прогресс',async()=>{
    await load('reset');assert(progress()==='0 из 7','Начальный прогресс')
    for(const id of secretIds){const v=findView(id,'sleeping');tap(id,true);await wait();go(v);interrupted(id,false);await wait();go(v);interrupted(id,true);await wait();assert(progress()==='0 из 7','Жест активировал '+id)}
-   assert(inspect().lamps.every((n:number)=>n===0),'Фонари не спят')
+   assert(inspect().lamps.every((n:number)=>n===0),'Фонари не спят');houseLighting('keeper',false);houseLighting('first-house',false);houseLighting('bakery',false);assert(inspect().signs['keeper-sign'].emission===0&&inspect().signs['entrance-arch-sign'].emission===0,'Вывески не спят')
  })
  await step('Семь реакций: реальные выборы, промежуточный и конечный уровни, повтор и независимость',async()=>{
    await load('reset')
@@ -124,6 +134,11 @@ async function run(){
      await until(()=>level(id)>=.5);await snapshot(id+' / реакция');await wait(reactionDurations[id]+150)
      assert(level(id)===1,'Не дошёл до результата '+id);finalGeometry(id);await snapshot(id+' / итог')
      for(const other of secretIds)assert(level(other)===(order.slice(0,i+1).includes(other)?1:0),'Зависимость '+other)
+     if(i<6){
+       houseLighting('keeper',order.slice(0,i+1).includes('weathercock'));assert(near(inspect().signs['keeper-sign'].emission,order.slice(0,i+1).includes('weathercock')?1.35:0),'Вывеска горит до флюгера')
+       houseLighting('first-house',order.slice(0,i+1).includes('woodpile'))
+       houseLighting('bakery',order.slice(0,i+1).includes('bakery-bell'))
+     }
      if(i<6){go(v);if(!f().point(id))findView(id,'active');tap(id);await wait();assert(progress()===`${i+1} из 7`,'Повтор зачёлся')}
    }
    assert(inspect().lamps.every((n:number)=>n===2),'Фонари')
@@ -135,9 +150,9 @@ async function run(){
    assert(progress()==='7 из 7'&&secretIds.every(id=>level(id)===1),'Восстановление');for(const id of secretIds)finalGeometry(id)
    for(const id of secretIds)findView(id,'restored')
    await load('reset');findView('weathercock','reverse');tap('weathercock');await wait(2000)
-   assert(level('weathercock')===1&&level('woodpile')===0,'Флюгер пробудил поленницу');finalGeometry('weathercock');assert(!node('chimney-smoke').visible&&!node('stove-fire').visible,'Огонь/дым без поленницы')
+   assert(level('weathercock')===1&&level('woodpile')===0,'Флюгер пробудил поленницу');finalGeometry('weathercock');assert(!node('chimney-smoke').visible&&!node('stove-fire').visible,'Огонь/дым без поленницы');houseLighting('first-house',false);houseLighting('bakery',false);assert(inspect().lamps.every((n:number)=>n===0)&&inspect().signs['entrance-arch-sign'].emission===0,'Флюгер включил дорожные фонари или арку')
    findView('woodpile','reverse');tap('woodpile');await wait(1800);await load()
-   assert(level('weathercock')===1&&level('woodpile')===1,'Две реакции не восстановлены')
+   assert(level('weathercock')===1&&level('woodpile')===1,'Две реакции не восстановлены');houseLighting('keeper',true);houseLighting('first-house',true);houseLighting('bakery',false)
  })
  await step('Reduced motion: найденная деталь сразу в постоянном состоянии',async()=>{
    await load('reset&reduced');findView('mitten','reduced');tap('mitten');await until(()=>level('mitten')===1)

@@ -69,7 +69,7 @@ function inspect(){
   s.scene.traverse(o=>{
     if(o.userData.secretId)ids.push(o.userData.secretId)
     if(o.name==='lantern-bulb')lamps.push(((o as Mesh).material as MeshStandardMaterial).emissiveIntensity)
-    if(o.name==='keeper-sign'||o.name==='frontend-universe-sign')signs[o.name]={...o.userData,emission:((o as Mesh).material as MeshStandardMaterial).emissiveIntensity}
+    if(o.name==='keeper-sign'||o.name==='entrance-arch-sign')signs[o.name]={...o.userData,emission:((o as Mesh).material as MeshStandardMaterial).emissiveIntensity}
   })
   const aurora=s.scene.getObjectByName('art-aurora') as Mesh<import('three').BufferGeometry,import('three').ShaderMaterial>|undefined
   const data={auroraStrength:aurora?.material.uniforms.strength.value,visual:s.scene.getObjectByName('art-celebration')?.userData,camera:{position:s.camera.position.toArray(),target:control().target.toArray(),zoom:(s.camera as OrthographicCamera).zoom/Math.min(s.size.width/framing.width,s.size.height/framing.height)},lamps,ids,signs,plays,playedIds:[...playedIds],atmosphereIds:[...atmosphereIds],snow:s.scene.getObjectByName('falling-snow')?.userData,awake:s.scene.getObjectByName('living-art-town')?.userData,progress:document.querySelector('.progress p')?.textContent,mode:document.querySelector('.island-exploration')?.getAttribute('data-finale-mode'),tap:point('lamp-switch'),points:options.has('manual-play')?Object.fromEntries(artSecretBindings.map(b=>[b.id,point(b.id)])):undefined,render:{...s.gl.info.render,...s.gl.info.memory}}

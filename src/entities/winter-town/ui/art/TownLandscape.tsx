@@ -116,21 +116,33 @@ export function ArtBridge({active=false,level}:{active?:boolean;level?:LightLeve
     {[-1,1].map(s=><SoftBox key={s} at={[s*1.16,.19,0]} size={[.34,.4,.98]} color="#7f8494" radius={.08}/>)}
   </group>
 }
-function Arch({level}:{level?:LightLevel}){
+function Arch({level,lit=false}:{level?:LightLevel;lit?:boolean}){
   const material=useRef<MeshStandardMaterial>(null)
-  useFrame(()=>{if(material.current&&level)material.current.emissiveIntensity=level.current*.7})
-  const texture=useMemo(()=>{
-    const c=document.createElement('canvas');c.width=2048;c.height=256
-    const ctx=c.getContext('2d')!;ctx.fillStyle='#283440';ctx.fillRect(0,0,2048,256);ctx.strokeStyle='#b49b78';ctx.lineWidth=7;ctx.strokeRect(15,15,2018,226)
-    ctx.fillStyle='#e7d8b8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 158px Georgia';ctx.fillText('Frontend Universe',1024,133,1950)
-    const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;return t
+  useFrame(()=>{if(material.current&&level)material.current.emissiveIntensity=level.current*1.35})
+  const [texture,emission]=useMemo(()=>{
+    const paint=(glow:boolean)=>{
+      const c=document.createElement('canvas');c.width=2048;c.height=256
+      const ctx=c.getContext('2d')!;ctx.fillStyle=glow?'#000000':'#283440';ctx.fillRect(0,0,2048,256);ctx.strokeStyle=glow?'#c8c8c8':'#b49b78';ctx.lineWidth=7;ctx.strokeRect(34,18,1980,220)
+      const text='ДИТ "Сервисы" и безопасности', maxWidth=1792
+      ctx.fillStyle=glow?'#ffffff':'#e7d8b8';ctx.textAlign='center';ctx.textBaseline='middle'
+      ctx.font='bold 138px Georgia'
+      // Подгонка размера, а не сжатие букв: остаются поля между текстом и рамкой.
+      const size=Math.floor(138*Math.min(1,maxWidth/ctx.measureText(text).width))
+      ctx.font=`bold ${size}px Georgia`;ctx.fillText(text,1024,133)
+      const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;return t
+    }
+    return [paint(false),paint(true)]
   },[])
-  useEffect(()=>()=>texture.dispose(),[texture])
+  useEffect(()=>()=>{texture.dispose();emission.dispose()},[texture,emission])
   return <group name="art-entry-arch">
-    {[-1,1].map(s=><group key={s}><SoftBox at={[s*1.1,.95,0]} size={[.16,1.9,.18]} color="#74616a"/><SoftBox at={[s*1.1,.13,0]} size={[.35,.3,.36]} color="#8d8a96"/><Beam from={[s*1.1,1.45,0]} to={[s*.6,1.82,0]} width={.12} color="#74616a"/></group>)}
-    <SoftBox at={[0,1.9,0]} size={[2.6,.34,.15]} color="#6e5964"/>
-    <SoftBox at={[0,2.09,0]} size={[2.7,.1,.25]} color="#d7e3ed"/>
-    <mesh position={[0,1.9,.081]} name="frontend-universe-sign" userData={{text:'Frontend Universe'}}><planeGeometry args={[2.45,.306]}/><meshStandardMaterial ref={material} map={texture} emissiveMap={texture} emissive="#ffc46d" emissiveIntensity={0} roughness={.85}/></mesh>
+    {[-1,1].map(s=><group key={s} name={`arch-support-${s}`}>
+      <SoftBox at={[s*1.1,.865,0]} size={[.16,1.73,.18]} color="#74616a"/>
+      <SoftBox at={[s*1.1,.13,0]} size={[.35,.3,.36]} color="#8d8a96"/>
+      <Beam from={[s*1.1,1.35,0]} to={[s*.6,1.69,0]} width={.12} color="#74616a"/>
+    </group>)}
+    <SoftBox at={[0,1.9,0]} size={[3.04,.40,.24]} color="#6e5964"/>
+    <SoftBox at={[0,2.14,0]} size={[3.14,.1,.34]} color="#d7e3ed"/>
+    <mesh position={[0,1.9,.126]} name="entrance-arch-sign" userData={{text:'ДИТ "Сервисы" и безопасности'}}><planeGeometry args={[2.90,.3625]}/><meshStandardMaterial ref={material} map={texture} emissiveMap={emission} emissive="#ffc46d" emissiveIntensity={lit?1.35:0} roughness={.85}/></mesh>
   </group>
 }
 function Fence(){
@@ -142,7 +154,7 @@ function Fence(){
     {pts.slice(1).map((p,i)=><group key={i}>{[.3,.58].map(y=><Beam key={y} from={[pts[i][0],y,pts[i][2]]} to={[p[0],y,p[2]]} width={.075} color="#91828c"/>)}</group>)}
   </group>
 }
-export function TownLandscape({layout=artLayout,archLevel}:{layout?:ArtLayout;archLevel?:LightLevel}){
+export function TownLandscape({layout=artLayout,archLevel,archLit}:{layout?:ArtLayout;archLevel?:LightLevel;archLit?:boolean}){
   return <group name="art-landscape"><IslandBase/><River/><GardenDetails/>
     <mesh position={[-.6,.208,1.2]} rotation={[-Math.PI/2,0,0]} receiveShadow><circleGeometry args={[1.15,40]}/><meshStandardMaterial color="#9aaabb" roughness={1}/></mesh>
     {artPaths.map((points,i)=><group key={i}>{points.slice(1).map((p,j)=>{
@@ -157,7 +169,7 @@ export function TownLandscape({layout=artLayout,archLevel}:{layout?:ArtLayout;ar
       <SoftBox at={[0,.79,-.19]} size={[1.15,.18,.09]} color="#94828b"/>
       <SoftBox at={[0,.9,-.19]} size={[1.18,.07,.15]} color="#d7e3ed"/>
     </group>
-    <group position={layout.arch.position} rotation={[0,layout.arch.rotation,0]} scale={layout.arch.scale}><Arch level={archLevel}/></group><Fence/>
+    <group position={layout.arch.position} rotation={[0,layout.arch.rotation,0]} scale={layout.arch.scale}><Arch level={archLevel} lit={archLit}/></group><Fence/>
     {[[-3.9,.2,-.7],[-.65,.18,-4.4],[2.5,.18,-3.3],[-4.3,.16,2.3]].map((p,i)=><group key={i} position={p as Point}>
       <mesh scale={[.4,.22,.31]}><sphereGeometry args={[1,16,10]}/><meshStandardMaterial color="#9cabbc" roughness={1}/></mesh>
       <mesh position={[0,.11,0]} scale={[.43,.19,.32]}><sphereGeometry args={[1,16,10]}/><meshStandardMaterial color="#d7e3ed" roughness={1}/></mesh>

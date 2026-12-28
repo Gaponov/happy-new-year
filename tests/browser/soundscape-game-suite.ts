@@ -101,8 +101,7 @@ run.onclick=async()=>{
   f().unmount();assert(groups().length===0,'Утечка Howl')
   f().remount();await until(()=>groups().length===11&&groups().every(h=>h.state()==='loaded'))
   assert(mode()==='festive'&&allSilent(),'Автозвук restore')
-  const confirm=window.confirm;window.confirm=()=>true
-  try{button('Начать заново').click()}finally{window.confirm=confirm}
+  button('Начать заново').click();await until(()=>!!button('Сбросить прогресс'));button('Сбросить прогресс').click()
   await until(()=>mode()==='exploring');assert(progress()==='0 из 7'&&allSilent()&&document.querySelector('.sound-toggle')?.getAttribute('aria-pressed')==='true','Reset не сохранил настройку или воспроизвёл музыку до жеста')
   f().unmount();assert(groups().length===0,'Утечка после второго mount')
  })

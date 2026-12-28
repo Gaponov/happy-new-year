@@ -113,3 +113,58 @@ button { min-height: 44px; }
 .scene-error p { margin: 0 0 16px; }
 .scene-error button { color: #ffe3ad; background: #203450; border: 1px solid #9a845e; border-radius: 6px; padding: 10px 14px; cursor: pointer; font: inherit; }
 .scene[data-keyboard-focus="true"]:has(.scene-error) .keyboard-focus-hint { display: none; }
+
+/* Подтверждение сброса в оформлении зимней открытки. */
+.confirm-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  padding: 32px;
+  overflow: auto;
+  color: #e2eafa;
+  background: radial-gradient(ellipse at 50% 0%, #243d5c 0, #14263e 48%, #101e32 100%);
+  border: 1px solid #9a845e;
+  border-radius: 16px;
+  box-shadow: 0 24px 80px #020913b3, inset 0 0 0 5px #b6ccea09;
+  text-align: center;
+}
+.confirm-dialog::backdrop {
+  background: #071326ae;
+  backdrop-filter: blur(5px);
+}
+.confirm-dialog[open] { animation: confirm-dialog-in .22s ease-out both; }
+@keyframes confirm-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.confirm-dialog-symbol {
+  width: 42px;
+  height: 42px;
+  padding: 7px;
+  margin: 0 auto 13px;
+  display: block;
+  filter: drop-shadow(0 0 8px #b6ccea70);
+}
+.confirm-dialog h2 { font: normal 28px/1.2 Georgia, serif; margin: 0 0 14px; color: #ffe3ad; }
+.confirm-dialog p { margin: 0 0 28px; color: #c4d2e6; font: 14px/1.65 system-ui, sans-serif; }
+.confirm-dialog-actions { display: flex; gap: 12px; }
+.confirm-dialog-actions button {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: 600 13px/1.4 system-ui, sans-serif;
+  transition: background .15s, border-color .15s;
+}
+.confirm-dialog-cancel { background: #203450; color: #e2eafa; border: 1px solid #71849c; }
+.confirm-dialog-cancel:hover { background: #304969; border-color: #b6ccea; }
+.confirm-dialog-confirm { background: linear-gradient(165deg, #f8dca4, #d9b479); color: #15243b; border: 1px solid #efcb89; }
+.confirm-dialog-confirm:hover { background: #ffe4ab; border-color: #ffe8bc; }
+@media (max-width: 380px) {
+  .confirm-dialog { padding: 24px 20px; }
+  .confirm-dialog-actions { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog[open] { animation: none; }
+  .confirm-dialog-actions button { transition: none; }
+}

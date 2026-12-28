@@ -55,8 +55,8 @@ function Blockout() {
       {[-1, 1].map(s => <mesh key={s} position={[.3 + s * .9, .8, 3.8]}><boxGeometry args={[.12, 1.6, .12]} /><meshStandardMaterial color="#776e7d" /></mesh>)}
       <mesh position={[.3, 1.65, 3.8]}><boxGeometry args={[2, .28, .12]} /><meshStandardMaterial color="#91849a" /></mesh>
     </group>
-    <BlockSign at={[.3, 1.65, 3.87]} text="Frontend Universe" width={2} />
-    <BlockSign at={[1.65, 1.25, 3.07]} text={'ДИТ "Сервисы" и безопасности'} width={1.7} />
+    <BlockSign at={[.3, 1.65, 3.87]} text={'ДИТ "Сервисы" и безопасности'} width={2} />
+    <BlockSign at={[1.65, 1.25, 3.07]} text="Frontend Universe" width={1.7} />
     <mesh position={[-.45, .95, 2.96]} name="lamp-post"><boxGeometry args={[.12, 1.9, .12]} /><meshStandardMaterial color="#53596d" /></mesh>
     <mesh position={[-.45, 1.95, 2.96]}><sphereGeometry args={[.17, 12, 8]} /><meshStandardMaterial color="#e4c28b" emissive="#ffb34e" emissiveIntensity={.5} /></mesh>
     {details.map((d, i) => <mesh name={d.id} key={d.id} position={d.p} userData={{ marker: true }}>

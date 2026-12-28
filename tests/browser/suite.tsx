@@ -176,7 +176,7 @@ async function run() {
   await step('Постоянный результат: семь находок, сброс и новая находка', async () => {
     assert(document.querySelector('.progress p')?.textContent === '7 из 7', 'Неверный прогресс')
     const click=(label:string)=>[...document.querySelectorAll('button')].find(b=>b.textContent===label)!.click()
-    click('Пропустить');await delay();const confirm=window.confirm;window.confirm=()=>true;try{click('Начать заново')}finally{window.confirm=confirm}await delay();pose();const p=project(secrets[0].position);await tap(p.x,p.y)
+    click('Пропустить');await delay();click('Начать заново');await delay();click('Сбросить прогресс');await delay();pose();const p=project(secrets[0].position);await tap(p.x,p.y)
     const town=state.scene.getObjectByName('awakening-lights')!
     assert(town.userData.awakened === true, 'Фонари потеряли состояние')
   })

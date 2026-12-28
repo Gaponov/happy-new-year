@@ -113,7 +113,7 @@ async function robust(){
    return {...data,progress:progress(),mode:mode()}
  })
  await step('Все семь деталей доступны в исходном и праздничном мире; несколько циклов и unmount',async()=>{
-   seed([]);await load();await ready();child.confirm=()=>true
+   seed([]);await load();await ready()
    const cycle=async()=>{
      for(const id of secretIds)await tap(id)
      await until(()=>mode()==='playing');await click('Пропустить');await until(()=>mode()==='festive')
@@ -121,9 +121,9 @@ async function robust(){
      const v=f().inspect()
      assert(v.ids.length===7&&secretIds.every(id=>v.awake.levels[id]===1)&&['dim','wave','decorations','star','islands','camera'].every(k=>v.visual[k]===1),'Финал не совпал')
      for(const id of secretIds)await tap(id)
-     assert(progress()==='7 из 7'&&f().inspect().signs['frontend-universe-sign']&&f().inspect().signs['keeper-sign'],'Праздничные детали/вывески')
+     assert(progress()==='7 из 7'&&f().inspect().signs['entrance-arch-sign']&&f().inspect().signs['keeper-sign'],'Праздничные детали/вывески')
      await click('Повторить финал');await click('Пропустить');await until(()=>mode()==='festive')
-     await click('Начать заново');await until(()=>progress()==='0 из 7');await wait(450)
+     await click('Начать заново');await click('Сбросить прогресс');await until(()=>progress()==='0 из 7');await wait(450)
      return {...s().gl.info.memory}
    }
    const cycles=[await cycle(),await cycle(),await cycle()]

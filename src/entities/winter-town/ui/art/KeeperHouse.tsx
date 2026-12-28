@@ -52,7 +52,7 @@ function WindowFrame({ at, rotation = 0, festive, level, fireLevel }: { fireLeve
   useFrame(()=>{if(mat.current&&level){const v=level.current;mat.current.color.lerpColors(colors[0],colors[1],v);mat.current.emissive.set('#ffae45');mat.current.emissiveIntensity=v*.9}})
   return <group position={at} rotation={[0, rotation, 0]}>
     <SoftBox at={[0, 0, -.015]} size={[.66, .76, .13]} color={timber} />
-    <mesh position={[0, 0, .058]}><planeGeometry args={[.48, .57]} /><meshStandardMaterial ref={mat} color={festive ? '#edb76c' : '#273c58'} emissive={festive ? '#ffae45' : '#294366'} emissiveIntensity={festive ? .9 : .08} roughness={.35} /></mesh>
+    <mesh position={[0, 0, .058]} name="house-window-glass"><planeGeometry args={[.48, .57]} /><meshStandardMaterial ref={mat} color={festive ? '#edb76c' : '#273c58'} emissive={festive ? '#ffae45' : '#294366'} emissiveIntensity={festive ? .9 : .08} roughness={.35} /></mesh>
     {fireLevel&&<group ref={flame} position={[-.11,-.16,.071]} visible={false} userData={{pickThrough:true}}>{[-.025,.025].map((x,i)=><mesh key={x} position={[x,.025,0]} scale={[.035,.09+i*.025,.012]}><sphereGeometry args={[1,8,6]}/><meshStandardMaterial color="#ffca7b" emissive="#ff8c35" emissiveIntensity={2}/></mesh>)}</group>}
     <SoftBox at={[0, 0, .095]} size={[.045, .62, .05]} color={trim} radius={.01} />
     <SoftBox at={[0, -.02, .095]} size={[.52, .04, .05]} color={trim} radius={.01} />
@@ -67,21 +67,25 @@ function WindowFrame({ at, rotation = 0, festive, level, fireLevel }: { fireLeve
 
 function KeeperSign({ festive, level }: { festive: boolean; level?:LightLevel }) {
   const material=useRef<MeshStandardMaterial>(null)
-  useFrame(()=>{if(material.current&&level)material.current.emissiveIntensity=level.current*.9})
-  const texture = useMemo(() => {
-    const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = 256
-    const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = '#283440'; ctx.fillRect(0, 0, 2048, 256)
-    ctx.strokeStyle = '#b7a080'; ctx.lineWidth = 6; ctx.strokeRect(22, 20, 2004, 216)
-    ctx.font = '125px Georgia'; ctx.fillStyle = '#eee0bd'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-    ctx.fillText('ДИТ "Сервисы" и безопасности', 1024, 132, 1950)
-    const t = new CanvasTexture(canvas); t.colorSpace = SRGBColorSpace; return t
+  useFrame(()=>{if(material.current&&level)material.current.emissiveIntensity=level.current*1.35})
+  // Отдельная маска подсветки: золотятся буквы и рамка, фон остаётся тёмным.
+  const [texture,emission] = useMemo(() => {
+    const paint = (glow:boolean) => {
+      const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = 256
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = glow ? '#000000' : '#283440'; ctx.fillRect(0, 0, 2048, 256)
+      ctx.strokeStyle = glow ? '#c8c8c8' : '#b7a080'; ctx.lineWidth = 8; ctx.strokeRect(22, 20, 2004, 216)
+      ctx.font = '158px Georgia'; ctx.fillStyle = glow ? '#ffffff' : '#eee0bd'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+      ctx.fillText('Frontend Universe', 1024, 132, 1950)
+      const t = new CanvasTexture(canvas); t.colorSpace = SRGBColorSpace; return t
+    }
+    return [paint(false),paint(true)]
   }, [])
-  useEffect(() => () => texture.dispose(), [texture])
+  useEffect(() => () => {texture.dispose();emission.dispose()}, [texture,emission])
   return <group position={artAnchors.keeper.sign}>
     {[-.93, .93].map(x => <Beam key={x} from={[x, .1, 0]} to={[x, .3, -.08]} width={.045} color="#a18c6a" />)}
     <SoftBox at={[0, 0, 0]} size={[2.26, .31, .12]} color={timber} />
-    <mesh position={[0, 0, .066]} name="keeper-sign" userData={{text:'ДИТ "Сервисы" и безопасности'}}><planeGeometry args={[2.15, .269]} /><meshStandardMaterial ref={material} map={texture} emissiveMap={texture} emissive="#ffc46d" emissiveIntensity={festive ? .35 : 0} roughness={.8} /></mesh>
+    <mesh position={[0, 0, .066]} name="keeper-sign" userData={{text:'Frontend Universe'}}><planeGeometry args={[2.15, .269]} /><meshStandardMaterial ref={material} map={texture} emissiveMap={emission} emissive="#ffc46d" emissiveIntensity={festive ? 1.35 : 0} roughness={.8} /></mesh>
   </group>
 }
 
@@ -125,7 +129,7 @@ export function KeeperLantern({ festive = false, position = [-1.8, 0, 1.6], glow
   </group>
 }
 
-export function KeeperHouse({ festive = false, variant = 'keeper', ground = true, lantern = true, shuttersOpen = false, signLevel, festiveLevel, windowLevel, shuttersLevel, fireLevel }: { fireLevel?:LightLevel;shuttersLevel?:LightLevel;windowLevel?:LightLevel;festiveLevel?:LightLevel;signLevel?:LightLevel; festive?: boolean; variant?: 'keeper' | 'first-house' | 'bakery'; ground?: boolean; lantern?: boolean; shuttersOpen?: boolean }) {
+export function KeeperHouse({ festive = false, variant = 'keeper', ground = true, lantern = true, shuttersOpen = false, signFestive = festive, signLevel, festiveLevel, windowLevel, shuttersLevel, fireLevel }: { fireLevel?:LightLevel;shuttersLevel?:LightLevel;windowLevel?:LightLevel;festiveLevel?:LightLevel;signFestive?:boolean;signLevel?:LightLevel; festive?: boolean; variant?: 'keeper' | 'first-house' | 'bakery'; ground?: boolean; lantern?: boolean; shuttersOpen?: boolean }) {
   const roof = useMemo(roofSnow, [])
   const wall = useMemo(() => outline([[-1.2, .28], [1.2, .28], [1.2, 1.96], [0, 2.89], [-1.2, 1.96]]), [])
   const roofForm = useMemo(() => outline([[-1.58, 1.97], [0, 2.99], [1.58, 1.97], [1.58, 1.82], [0, 2.83], [-1.58, 1.82]]), [])
@@ -171,7 +175,7 @@ export function KeeperHouse({ festive = false, variant = 'keeper', ground = true
     <SoftBox at={[.5, .19, 1.47]} size={[1, .32, .5]} color="#8a8792" radius={.08} />
     <SoftBox at={[.5, .09, 1.8]} size={[1.13, .16, .45]} color="#777b89" radius={.06} />
     <SoftBox at={[.51, .36, 1.42]} size={[1.02, .08, .48]} color={snow} radius={.035} />
-    {variant === 'keeper' && <KeeperSign festive={festive} level={signLevel} />}
+    {variant === 'keeper' && <KeeperSign festive={signFestive} level={signLevel} />}
     {lantern && <KeeperLantern festive={festive} level={festiveLevel} />}
     {variant === 'bakery' && <BakerySideDoor />}
     {[-1, 1].map(side => <group key={side} position={[side * 1.5, .12, -.85]}>

@@ -8,7 +8,7 @@ const mode=()=>child.document.querySelector('.island-exploration')?.getAttribute
 async function until(fn:()=>boolean,ms=20000){const t=performance.now();while(!fn()){if(performance.now()-t>ms)throw Error('Таймаут');await wait(40)}}
 const click=async(text:string)=>{const b=[...child.document.querySelectorAll('button')].find((o:any)=>o.textContent===text) as HTMLButtonElement;assert(b,text);b.click();await wait(180)}
 const ids=['lamp-switch','woodpile','bakery-bell','weathercock','tree-plug','mitten','frozen-bell']
-const skip=()=>click('Пропустить'),reset=()=>click('Начать заново')
+const skip=()=>click('Пропустить'),reset=async()=>{await click('Начать заново');await click('Сбросить прогресс')}
 // Reset may replace OrbitControls’ event target; synthetic pointers never acquire native capture.
 const guarded=new WeakSet<HTMLElement>()
 function guardSyntheticCapture(){const canvas=state().controls.domElement as HTMLElement;if(guarded.has(canvas))return;guarded.add(canvas);const release=canvas.releasePointerCapture.bind(canvas);canvas.releasePointerCapture=(id:number)=>{if(canvas.hasPointerCapture(id))release(id)}}
@@ -37,7 +37,7 @@ async function run(){
   const name='06';for(const key of keys)localStorage.setItem(key,JSON.stringify({version:1,foundSecrets:[],soundEnabled:false}))
   await new Promise<void>(r=>{frame.onload=()=>r();frame.src=legacy?'./fixture.html?perf=1':'./art-live.html?test&silent'})
   child=frame.contentWindow;child.addEventListener('error',(e:any)=>errors.push(e.message));child.addEventListener('unhandledrejection',(e:any)=>errors.push(String(e.reason)))
-  await until(()=>{try{return !!state()?.controls&&state().gl.info.render.frame>0}catch{return false}});child.confirm=()=>true;guardSyntheticCapture();await wait(500)
+  await until(()=>{try{return !!state()?.controls&&state().gl.info.render.frame>0}catch{return false}});guardSyntheticCapture();await wait(500)
   const gl=state().gl,ctx=gl.getContext(),extension=ctx.getExtension('WEBGL_debug_renderer_info')
   metrics.push({scene:name,browser:child.navigator.userAgent,viewport:[child.innerWidth,child.innerHeight],gpu:extension?ctx.getParameter(extension.UNMASKED_RENDERER_WEBGL):ctx.getParameter(ctx.RENDERER),shadows:gl.shadowMap.enabled})
   metrics.push({scene:name,...await sample('исследование')});await start();await until(()=>{const root=state().scene.getObjectByName(legacy?'town-celebration':'art-celebration');return root?.userData.star===1&&root?.userData.islands>0});metrics.push({scene:name,...await sample('кульминация')});await until(()=>mode()==='festive');metrics.push({scene:name,...await sample('праздничное исследование')});await reset();await wait(400)

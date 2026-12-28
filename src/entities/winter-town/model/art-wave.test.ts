@@ -13,3 +13,9 @@ test('семь фактических привязок — начало волн
     assert.ok(pools.every(p=>p.position.every(Number.isFinite)&&p.threshold>=0&&p.threshold<1))
   }
 })
+
+test('волна от флюгера спускается по домику смотрителя к передней дорожке',()=>{
+  const pools=artWavePools(artSecretPosition('weathercock')).filter(p=>p.threshold<=.4)
+  assert.ok(pools.some(p=>p.position[0]>3&&p.position[1]<.3&&p.position[2]>3))
+  assert.ok(pools.every(p=>p.position[2]>=.8),'Волна возвращается к старому дому')
+})

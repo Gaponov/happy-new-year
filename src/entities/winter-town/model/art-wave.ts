@@ -5,7 +5,7 @@ type Waypoint = { position: Point; rotation: Point }
 export type WavePool = Waypoint & { threshold: number; size: number }
 const ground = (x: number,z: number): Waypoint => ({position:[x,.235,z],rotation:[-Math.PI/2,0,0]})
 const at = (position: Point, rotation: Point = [-Math.PI/2,0,0]): Waypoint => ({position,rotation})
-const local = (id: 'first-house'|'bakery', point: Point, rotation: Point) => at(transformArtPoint(point,artLayout[id]),rotation)
+const local = (id: 'keeper'|'first-house'|'bakery', point: Point, rotation: Point) => at(transformArtPoint(point,artLayout[id]),rotation)
 const side: Point = [0,Math.PI/2,0]
 const front: Point = [0,0,0]
 const hub = ground(-.7,.8)
@@ -19,13 +19,13 @@ function connector(id: SecretId): Waypoint[] {
     case 'woodpile': return [at(p,front),ground(-2.68,-4.12),ground(-1.35,-4.12),ground(-1.35,-1.15),ground(-1.2,-.8),hub]
     case 'bakery-bell': return [at(p,side),at([p[0],.235,p[2]],side),ground(-4.55,3.35),ground(-3.05,3.6),ground(-1.6,2.7),ground(-.7,1.2),hub]
     case 'weathercock': return [at(p,side),
-      local('first-house',[.55,2.84,-.15],[-Math.PI/2,.55,0]),
-      local('first-house',[1.05,2.55,-.15],[-Math.PI/2,.55,0]),
-      local('first-house',[1.66,2.13,-.15],[-Math.PI/2,.55,0]),
-      local('first-house',[1.66,1.92,-.15],side),
-      local('first-house',[1.26,1.85,-.15],side),
-      local('first-house',[1.26,.27,-.15],side),
-      ground(-1.45,-1.15),ground(-1.2,-.8),hub]
+      local('keeper',[.55,2.84,-.15],[-Math.PI/2,.55,0]),
+      local('keeper',[1.05,2.55,-.15],[-Math.PI/2,.55,0]),
+      local('keeper',[1.66,2.13,-.15],[-Math.PI/2,.55,0]),
+      local('keeper',[1.66,1.92,-.15],side),
+      local('keeper',[1.26,1.85,-.15],side),
+      local('keeper',[1.26,.27,-.15],side),
+      ground(3.55,3.8),ground(2.985,4.4),ground(1,4.4),ground(0,3.2),ground(-.7,1.7),hub]
     case 'tree-plug': return [at(p),ground(.75,-1.88),ground(-.7,-1.88),ground(-.7,-.8),hub]
     case 'mitten': return [at(p),ground(2.15,-4.6),ground(2.6,-3.6),ground(2.6,-1.15),ground(2.5,1.35),ground(.7,1.5),hub]
     case 'frozen-bell': return [at(p),ground(4.7,-1.8),ground(4.05,-1.8),ground(3.45,-1.8),ground(2.5,1.35),ground(.7,1.5),hub]

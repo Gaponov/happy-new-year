@@ -10,7 +10,7 @@ function signTexture() {
   ctx.fillStyle = '#263448'; ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.strokeStyle = '#d4b989'; ctx.lineWidth = 10; ctx.strokeRect(12, 12, 2024, 232)
   ctx.fillStyle = '#f9dfac'; ctx.font = '76px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.fillText('ДИТ "Сервисы" и безопасности', 1024, 130)
+  ctx.fillText('Frontend Universe', 1024, 130)
   const texture = new CanvasTexture(canvas); texture.colorSpace = SRGBColorSpace
   return texture
 }

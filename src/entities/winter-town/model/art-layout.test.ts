@@ -29,3 +29,8 @@ test('детали следуют переносу, повороту и масш
     }
   }
 })
+
+test('флюгер закреплён на домике смотрителя, а не на первом доме', () => {
+  assert.deepEqual(artSecretBindings.find(b => b.id === 'weathercock'), { id: 'weathercock', parent: 'keeper', anchor: 'weathercock' })
+  assert.ok(!('weathercock' in artAnchors['first-house']))
+})

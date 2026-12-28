@@ -9,6 +9,7 @@ import { createFinale, FinaleDirector } from '../../../features/play-finale'
 import type { SceneCameraPort, CameraPose, FinaleView } from '../../../shared/lib/scene-camera'
 import { ExplorationControls } from '../../../features/explore-island'
 import { SearchHint, useSearchHint } from '../../../features/search-hint'
+import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog'
 
 const hintCandidates = secrets.map(secret => secret.id)
 const openingHint = 'У фонаря возле входной арки есть выключатель. Попробуйте разбудить город.'
@@ -27,6 +28,7 @@ export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,fina
     return model
   })
   const { mode, phase, run } = useSyncExternalStore(finale.subscribe, finale.getSnapshot)
+  const [resetOpen, setResetOpen] = useState(false)
   const [sceneStatus, setSceneStatus] = useState<'loading'|'ready'|SceneFailure>('loading')
   const [sceneAttempt, setSceneAttempt] = useState(0)
   const [dprLimit, setDprLimit] = useState(2)
@@ -79,7 +81,7 @@ export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,fina
     audioRef.current?.stop()
     try { port.current?.lock(true) } catch { /* Уничтожаем повреждённую сцену. */ }
     interrupted.current = true
-    setActive(null); setSelection(null)
+    setActive(null); setSelection(null); setResetOpen(false)
     setSceneStatus(reason)
   }, [])
   useEffect(() => {
@@ -151,9 +153,18 @@ export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,fina
     awakening.settle()
     finale.replay(reduced())
   }
+  const requestReset = () => {
+    if (!sceneReady.current || finale.getSnapshot().mode === 'playing' || !port.current) return
+    setResetOpen(true)
+  }
+  const cancelReset = () => {
+    setResetOpen(false)
+    resetButton.current?.focus({preventScroll:true})
+  }
   const reset = () => {
+    setResetOpen(false)
     const control = port.current
-    if (!sceneReady.current || finale.getSnapshot().mode === 'playing' || !control || !window.confirm('Начать заново? Все найденные секреты будут сброшены.')) return
+    if (!sceneReady.current || finale.getSnapshot().mode === 'playing' || !control) return
     control.lock(true)
     awakening.reset(); finale.reset()
     setActive(null); setSelection(null); setDiscovered(null)
@@ -193,7 +204,7 @@ export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,fina
       </div>}
       {!failed && <SceneBoundary key={sceneAttempt} onFailure={failScene}><Canvas shadows={finaleView?{type:PCFShadowMap}:false} orthographic camera={{ position: [9, 8, 12], near: 0.1, far: 100, zoom: 1 }} frameloop="demand" dpr={[1, dprLimit]} fallback={<p>Для просмотра острова нужен браузер с поддержкой WebGL.</p>}>
         <TownView active={active} awakened={awakened} key={generation} startedAt={startedAt} foundSecrets={progress.foundSecrets} startedAtBySecret={startedAtBySecret} previewAll={false} echo={mode==='festive'?repeat:null} celebration={finale.visual} />
-        <ExplorationControls region={region} onSelect={select} blocked={!ready || mode === 'playing'} festive={mode === 'festive'} port={port} framing={framing} />
+        <ExplorationControls region={region} onSelect={select} blocked={!ready || mode === 'playing' || resetOpen} festive={mode === 'festive'} port={port} framing={framing} />
         <SceneGuard onReady={markSceneReady} onFailure={failScene} onDprChange={setDprLimit} playing={mode === 'playing'} />
         <FinaleDirector finale={finale} port={port} origin={origin} view={finaleView??undefined} />
       </Canvas></SceneBoundary>}
@@ -220,11 +231,12 @@ export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,fina
       <div className="game-controls">
         {ready && mode === 'playing' && <button ref={skipButton} type="button" aria-label="Пропустить финал" onClick={() => finale.skip(run)}>Пропустить</button>}
         {ready && mode === 'festive' && <button ref={replayButton} type="button" onClick={replay}>Повторить финал</button>}
-        {ready && mode !== 'playing' && <button ref={resetButton} type="button" onClick={reset}>Начать заново</button>}
+        {ready && mode !== 'playing' && <button ref={resetButton} type="button" onClick={requestReset}>Начать заново</button>}
         <p role="status" aria-live="polite">{phase}</p>
       </div>
       {status && <p className="storage-status" role="status">{status}</p>}
       <p className="selection" role="status" aria-live="polite" aria-atomic="true">{mode !== 'festive' && discoveryName ? `Найден секрет: ${discoveryName}. ${count} из ${hintCandidates.length}.` : ''}</p>
     </aside>
+    {resetOpen && <ConfirmDialog title="Начать заново?" description="Все найденные секреты будут сброшены, и город вернётся в исходное состояние. Настройка звука сохранится." confirmLabel="Сбросить прогресс" onCancel={cancelReset} onConfirm={reset} />}
   </section>
 }

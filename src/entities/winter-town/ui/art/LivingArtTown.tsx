@@ -78,10 +78,14 @@ export function LivingArtTown({active,awakened=false,startedAt=null,celebration,
     const lampStart=starts['lamp-switch']??null
     const lampNow=v?.preparation!==undefined&&artSecretPosition('lamp-switch').every((n,i)=>n===v.source[i])&&lampStart!==null?lampStart+v.preparation:now
     const level=(i:number)=>Math.max(awakeningLevel(has('lamp-switch'),local['lamp-switch'].current===1?null:lampStart,lampNow,i,reduced),previewAll&&v?.active?Math.max(0,Math.min(1,(v.wave-i*.12)*2.1)):0)*(v?.dim??1)
-    lighting.firstHouseWindows.current=Math.max(lighting.reactions.woodpile.current,decorations)*(v?.dim??1)
-    lighting.bakeryWindows.current=Math.max(lighting.reactions['bakery-bell'].current,decorations)*(v?.dim??1)
+    lighting.keeperDecorations.current=Math.max(lighting.reactions.weathercock.current,decorations)
+    lighting.keeperWindows.current=lighting.keeperDecorations.current*(v?.dim??1)
+    lighting.firstHouseDecorations.current=Math.max(lighting.reactions.woodpile.current,decorations)
+    lighting.firstHouseWindows.current=lighting.firstHouseDecorations.current*(v?.dim??1)
+    lighting.bakeryDecorations.current=Math.max(lighting.reactions['bakery-bell'].current,decorations)
+    lighting.bakeryWindows.current=lighting.bakeryDecorations.current*(v?.dim??1)
     lighting.lamps.forEach((p,i)=>{p.current=level(i)})
-    lighting.keeperSign.current=level(4);lighting.arch.current=decorations
+    lighting.keeperSign.current=lighting.keeperWindows.current;lighting.arch.current=Math.max(level(4),decorations)
     lighting.decorations.current=decorations;lighting.tree.current=decorations;lighting.star.current=v?.active?v.star:0;lighting.islands.current=v?.active?v.islands:0
     const ready=!!v?.active&&v.decorations>.35
     if(ready!==festive)setFestive(ready)

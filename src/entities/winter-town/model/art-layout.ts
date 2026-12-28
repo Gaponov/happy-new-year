@@ -23,8 +23,8 @@ export type ArtLayout = Record<ArtObjectId, ArtPlacement>
 export const artStreamSurfaceY = .22
 
 export const artAnchors = {
-  keeper: { sign: [0, 1.81, 1.19], chimney: [-.7, 3.44, -.52], eaveLeft: [-1.3, 2.17, 1.35], eaveRight: [1.3, 2.17, 1.35], door: [.5, .37, 1.09] },
-  'first-house': { woodpile: [.15, .23, -1.48], weathercock: [.55, 3.1, -.15], chimney: [-.7, 3.44, -.52], window: [-.72, 1.1, 1.1], eaveLeft: [-1.3, 2.17, 1.35], eaveRight: [1.3, 2.17, 1.35], roofSnow: [1.05, 2.47, 1.18] },
+  keeper: { weathercock: [.55, 3.1, -.15], roofSnow: [1.05, 2.47, 1.18], sign: [0, 1.81, 1.19], chimney: [-.7, 3.44, -.52], eaveLeft: [-1.3, 2.17, 1.35], eaveRight: [1.3, 2.17, 1.35], door: [.5, .37, 1.09] },
+  'first-house': { woodpile: [.15, .23, -1.48], chimney: [-.7, 3.44, -.52], window: [-.72, 1.1, 1.1], eaveLeft: [-1.3, 2.17, 1.35], eaveRight: [1.3, 2.17, 1.35] },
   bakery: { bell: [-1.50, 1.45, .68], sideDoor: [-1.29, .35, .05], display: [-.72, 1.1, 1.16], eaveLeft: [-1.3, 2.17, 1.35], eaveRight: [1.3, 2.17, 1.35] },
   tree: { plug: [0, .24, -1.22], star: [0, 3.72, 0] },
   bridge: { bell: [0, .45, 0], water: [0, artStreamSurfaceY, 0] },
@@ -40,7 +40,7 @@ export const artSecretBindings = [
   { id: 'lamp-switch', parent: 'lamp-0', anchor: 'switch' },
   { id: 'woodpile', parent: 'first-house', anchor: 'woodpile' },
   { id: 'bakery-bell', parent: 'bakery', anchor: 'bell' },
-  { id: 'weathercock', parent: 'first-house', anchor: 'weathercock' },
+  { id: 'weathercock', parent: 'keeper', anchor: 'weathercock' },
   { id: 'tree-plug', parent: 'tree', anchor: 'plug' },
   { id: 'mitten', parent: 'snowman', anchor: 'mitten' },
   { id: 'frozen-bell', parent: 'bridge', anchor: 'bell' },

@@ -1,7 +1,7 @@
 import { secretIds, type SecretId } from '../../../shared/config/secrets/index.ts'
 export type LightLevel = { current: number }
-export type ArtLighting = { lamps: LightLevel[]; keeperSign: LightLevel; arch: LightLevel; decorations:LightLevel; tree:LightLevel; star:LightLevel; islands:LightLevel; reactions:ReactionLevels; echoes:ReactionLevels; firstHouseWindows:LightLevel; bakeryWindows:LightLevel }
-export const createArtLighting = (): ArtLighting => ({lamps:Array.from({length:4},()=>({current:0})),keeperSign:{current:0},arch:{current:0},decorations:{current:0},tree:{current:0},star:{current:0},islands:{current:0},reactions:createReactionLevels(),echoes:createReactionLevels(),firstHouseWindows:{current:0},bakeryWindows:{current:0}})
+export type ArtLighting = { lamps: LightLevel[]; keeperSign: LightLevel; arch: LightLevel; decorations:LightLevel; tree:LightLevel; star:LightLevel; islands:LightLevel; reactions:ReactionLevels; echoes:ReactionLevels; keeperWindows:LightLevel; keeperDecorations:LightLevel; firstHouseWindows:LightLevel; firstHouseDecorations:LightLevel; bakeryWindows:LightLevel; bakeryDecorations:LightLevel }
+export const createArtLighting = (): ArtLighting => ({lamps:Array.from({length:4},()=>({current:0})),keeperSign:{current:0},arch:{current:0},decorations:{current:0},tree:{current:0},star:{current:0},islands:{current:0},reactions:createReactionLevels(),echoes:createReactionLevels(),keeperWindows:{current:0},keeperDecorations:{current:0},firstHouseWindows:{current:0},firstHouseDecorations:{current:0},bakeryWindows:{current:0},bakeryDecorations:{current:0}})
 export function awakeningLevel(found:boolean,startedAt:number|null,now:number,index:number,reduced:boolean){
   if(!found)return 0
   if(startedAt===null)return 1

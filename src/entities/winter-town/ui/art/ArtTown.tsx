@@ -21,18 +21,20 @@ export function ArtTown({activeSecret=null,festive=false,islands=false,layout=ar
   const echo=(id:SecretId)=>lighting?.echoes[id]
   const active=(id:SecretId)=>foundSecrets ? foundSecrets.includes(id)||(previewAll&&festive) : festive||activeSecret==='all'||activeSecret===id
   return <ArtResources><group name="art-town" userData={{activeSecret,festive}}>
-    <TownLandscape layout={layout} archLevel={lighting?.arch}/>
-    <Placed layout={layout} id="keeper"><KeeperHouse ground={false} lantern={false} festive={lighting?festive:active('lamp-switch')} signLevel={lighting?.keeperSign} festiveLevel={lighting?.decorations}/></Placed>
+    <TownLandscape layout={layout} archLevel={lighting?.arch} archLit={active('lamp-switch')}/>
+    <Placed layout={layout} id="keeper">
+      <KeeperHouse ground={false} lantern={false} festive={lighting?festive:active('weathercock')} signFestive={active('weathercock')} signLevel={lighting?.keeperSign} windowLevel={lighting?.keeperWindows} festiveLevel={lighting?.keeperDecorations}/>
+      <group position={artAnchors.keeper.weathercock}><Weathercock active={active('weathercock')} level={level('weathercock')} echo={echo('weathercock')}/></group>
+      <group position={artAnchors.keeper.roofSnow}><ShedSnow active={active('weathercock')} level={level('weathercock')}/></group>
+    </Placed>
     <Placed layout={layout} id="first-house">
-      <KeeperHouse variant="first-house" ground={false} lantern={false} fireLevel={level('woodpile')} festive={lighting?festive:active('woodpile')} windowLevel={lighting?.firstHouseWindows} festiveLevel={lighting?.decorations}/>
+      <KeeperHouse variant="first-house" ground={false} lantern={false} fireLevel={level('woodpile')} festive={lighting?festive:active('woodpile')} windowLevel={lighting?.firstHouseWindows} festiveLevel={lighting?.firstHouseDecorations}/>
       <group position={artAnchors['first-house'].woodpile}><Woodpile/></group>
-      <group position={artAnchors['first-house'].weathercock}><Weathercock active={active('weathercock')} level={level('weathercock')} echo={echo('weathercock')}/></group>
       <group position={artAnchors['first-house'].chimney}><ChimneySmoke active={active('woodpile')} level={level('woodpile')} echo={echo('woodpile')}/></group>
-      <group position={artAnchors['first-house'].roofSnow}><ShedSnow active={active('weathercock')} level={level('weathercock')}/></group>
       <group position={[-.72,.5,.75]}><Stove active={active('woodpile')} level={level('woodpile')} echo={echo('woodpile')}/></group>
     </Placed>
     <Placed layout={layout} id="bakery">
-      <KeeperHouse variant="bakery" ground={false} lantern={false} festive={lighting?festive:active('bakery-bell')} shuttersOpen={active('bakery-bell')} shuttersLevel={level('bakery-bell')} windowLevel={lighting?.bakeryWindows} festiveLevel={lighting?.decorations}/>
+      <KeeperHouse variant="bakery" ground={false} lantern={false} festive={lighting?festive:active('bakery-bell')} shuttersOpen={active('bakery-bell')} shuttersLevel={level('bakery-bell')} windowLevel={lighting?.bakeryWindows} festiveLevel={lighting?.bakeryDecorations}/>
       <group position={artAnchors.bakery.bell}><BakeryBell echo={echo('bakery-bell')}/></group>
     </Placed>
     <Placed layout={layout} id="tree"><ArtFir open={lighting?false:festive} lit={active('tree-plug')} litProgress={level('tree-plug')} echo={echo('tree-plug')} star={festive} growth={lighting?.tree} starLevel={lighting?.star}/><group position={artAnchors.tree.plug}><TreePlug/></group></Placed>
