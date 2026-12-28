@@ -82,3 +82,15 @@ test('смена настройки в подготовке и callback стар
   assert.equal(f.visual.current.preparation,0)
   f.skip(run);assert.equal(f.getSnapshot().mode,'festive')
 })
+
+test('звуковые фазы привязаны к подготовке, шкале звезды, пропуску и reduced',()=>{
+  const f=createFinale()
+  f.start(false,[0,0,0],1000);f.tick(0)
+  assert.equal(f.audioCue().phase,'preparing')
+  f.tick(1000);assert.deepEqual(f.audioCue(),{phase:'score',elapsedMs:0})
+  f.tick(8999);assert.equal(f.audioCue().phase,'score')
+  f.tick(9000);assert.equal(f.audioCue().phase,'chime')
+  f.tick(11500);assert.equal(f.audioCue().phase,'after')
+  f.skip();assert.equal(f.audioCue().phase,'quiet')
+  f.replay(true);assert.equal(f.audioCue().phase,'quiet')
+})

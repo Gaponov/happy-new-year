@@ -1,0 +1,25 @@
+{
+  "browser": "Safari 26.6.2, WebKit/605.1.15",
+  "device": "Mac, DPR 2",
+  "automation": {
+    "parentVisibility": "hidden",
+    "parentFocus": true,
+    "childHidden": true,
+    "frameloop": "demand",
+    "frameBefore": 0,
+    "framesRequested": 1,
+    "rafCallbacksAfter700ms": 0,
+    "frameAfterInvalidate": 0,
+    "frameAfterManualAdvance": 1,
+    "statusAfterManualAdvanceAnd250ms": "ready"
+  },
+  "bufferSamples": [
+    {"label":"raw WebGL2 clear","width":160,"height":120,"opaque":19200,"colored":19200,"error":0},
+    {"label":"Three cube","width":360,"height":280,"opaque":25200,"colored":25200,"error":0},
+    {"label":"actual town, default","width":1440,"height":1700,"opaque":643089,"colored":636877,"calls":1145,"triangles":281228,"error":0},
+    {"label":"actual town, shadows off","width":1440,"height":1700,"opaque":643089,"colored":636877,"calls":1145,"triangles":281228,"error":0},
+    {"label":"actual town, DPR 1","width":720,"height":850,"opaque":161004,"colored":159437,"calls":1145,"triangles":281228,"error":0}
+  ],
+  "visuallyInspected": "WebGL clear, cube and all three rendered island PNGs were visible in the diagnostic gallery",
+  "manualUserConfirmation": "Production in foreground Safari: Да, остров появился"
+}

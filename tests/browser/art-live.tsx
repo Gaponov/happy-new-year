@@ -4,35 +4,45 @@ import { _roots, addAfterEffect } from '@react-three/fiber'
 import { Box3, Mesh, MeshStandardMaterial, OrthographicCamera, Vector2, Vector3 } from 'three'
 import type { ComponentRef } from 'react'
 import type { OrbitControls } from '@react-three/drei'
-import { Howl } from 'howler'
+import { Howl, Howler } from 'howler'
 import { GreetingPage } from '../../src/pages/greeting'
 import { LivingArtTown, artFraming, artFinaleView, artSecretBindings, artSecretPosition, type SecretId } from '../../src/entities/winter-town'
 import { pickDetail } from '../../src/features/explore-island/model/picking'
 import '../../src/app/styles/index.css'
 
 const options=new URLSearchParams(location.search),native=window.localStorage
-const previewKey=options.has('human-test')?'happy-new-year:art-human-test':options.has('manual-play')?'happy-new-year:art-manual-play':options.has('manual-final')?'happy-new-year:art-manual-final':options.has('test')?'happy-new-year:art-test':'happy-new-year:art-preview'
+const previewKey=options.has('release-final-check')?'happy-new-year:release-final-check':options.has('safari-audio-game')?'happy-new-year:safari-audio-game':options.has('release-test')?'happy-new-year:release-test':options.has('interface-test')?'happy-new-year:interface-test':options.has('soundscape-test')?'happy-new-year:soundscape-test':options.has('human-test')?'happy-new-year:art-human-test':options.has('manual-play')?'happy-new-year:art-manual-play':options.has('manual-final')?'happy-new-year:art-manual-final':options.has('test')?'happy-new-year:art-test':'happy-new-year:art-preview'
 if(options.has('reset'))native.removeItem(previewKey)
 if(options.has('manual-final')&&!native.getItem(previewKey))native.setItem(previewKey,JSON.stringify({version:2,foundSecrets:artSecretBindings.map(b=>b.id).filter(id=>id!=='lamp-switch'),soundEnabled:false,finaleCompleted:false}))
 if(options.has('silent')&&!native.getItem(previewKey))native.setItem(previewKey,JSON.stringify({version:1,foundSecrets:[],soundEnabled:false}))
 const storage={getItem:()=>native.getItem(previewKey),setItem:(_key:string,value:string)=>native.setItem(previewKey,value),removeItem:()=>native.removeItem(previewKey)}
 Object.defineProperty(window,'localStorage',{configurable:true,get(){if(options.has('denied'))throw Error('test: storage denied');return storage}})
+const nativeContext=HTMLCanvasElement.prototype.getContext
+let failContext=options.has('no-webgl')
+if(options.has('release-test')){
+  HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,kind:string,...args:unknown[]){
+    if(failContext&&kind.startsWith('webgl'))return null
+    return Reflect.apply(nativeContext,this,[kind,...args])
+  } as typeof nativeContext
+}
 const originalMatch=window.matchMedia.bind(window),motion=new EventTarget() as MediaQueryList
 let reduced=options.has('reduced')||originalMatch('(prefers-reduced-motion: reduce)').matches
 Object.defineProperties(motion,{matches:{get:()=>reduced},media:{value:'(prefers-reduced-motion: reduce)'}})
 window.matchMedia=query=>query.includes('prefers-reduced-motion')?motion:originalMatch(query)
 let plays=0
-const playedIds:string[]=[]
+const playedIds:string[]=[], atmosphereIds:string[]=[]
 const play=Howl.prototype.play
-Howl.prototype.play=function(sprite?:string|number){plays++;playedIds.push((this as Howl & {_src:string})._src.split('/').at(-1)!.replace(/\.wav$/,''));return play.call(this,sprite)}
+Howl.prototype.play=function(sprite?:string|number){const id=(this as Howl & {_src:string})._src.split('/').at(-1)!.replace(/\.wav$/,'');if(artSecretBindings.some(b=>b.id===id)){plays++;playedIds.push(id)}else atmosphereIds.push(id);return Reflect.apply(play,this,arguments)}
 const framing=artFraming
 let root=createRoot(document.getElementById('root')!)
 const render=()=>root.render(<StrictMode><GreetingPage scene={{town:LivingArtTown,framing,finaleView:artFinaleView}}/></StrictMode>)
 render()
 const panel=document.createElement('details');panel.style.cssText='position:fixed;left:8px;bottom:8px;z-index:20;background:#0a182be8;color:#cddced;font:11px/1.5 monospace;padding:8px;border:1px solid #536a85;max-width:440px;max-height:44vh;overflow:auto'
 panel.innerHTML='<summary>Проверка игровой сцены</summary><p>Отдельное сохранение художественного стенда.</p><button id="art-reset">Новая тестовая сессия</button> <button id="art-inspect">Обновить диагностику</button><pre id="art-report"></pre>'
-if(!options.has('human-test'))document.body.append(panel)
+if(!options.has('human-test')&&!options.has('interface-test')&&!options.has('release-test'))document.body.append(panel)
 const state=()=>_roots.get(document.querySelector('canvas')!)!.store.getState()
+let firstFrameMs:number|null=null
+const offFirst=addAfterEffect(()=>{try{if(state().gl.info.render.frame>0){firstFrameMs=performance.now();offFirst()}}catch{/* Canvas ещё не создан. */}})
 const control=()=>state().controls as ComponentRef<typeof OrbitControls>
 const pose=(angle=.64,polar=1.1,zoom=1)=>{
   const s=state(),c=control();c.enableDamping=false;c.setAzimuthalAngle(angle);c.setPolarAngle(polar)
@@ -62,7 +72,7 @@ function inspect(){
     if(o.name==='keeper-sign'||o.name==='frontend-universe-sign')signs[o.name]={...o.userData,emission:((o as Mesh).material as MeshStandardMaterial).emissiveIntensity}
   })
   const aurora=s.scene.getObjectByName('art-aurora') as Mesh<import('three').BufferGeometry,import('three').ShaderMaterial>|undefined
-  const data={auroraStrength:aurora?.material.uniforms.strength.value,visual:s.scene.getObjectByName('art-celebration')?.userData,camera:{position:s.camera.position.toArray(),target:control().target.toArray(),zoom:(s.camera as OrthographicCamera).zoom/Math.min(s.size.width/framing.width,s.size.height/framing.height)},lamps,ids,signs,plays,playedIds:[...playedIds],snow:s.scene.getObjectByName('falling-snow')?.userData,awake:s.scene.getObjectByName('living-art-town')?.userData,progress:document.querySelector('.progress p')?.textContent,mode:document.querySelector('.island-exploration')?.getAttribute('data-finale-mode'),tap:point('lamp-switch'),points:options.has('manual-play')?Object.fromEntries(artSecretBindings.map(b=>[b.id,point(b.id)])):undefined,render:{...s.gl.info.render,...s.gl.info.memory}}
+  const data={auroraStrength:aurora?.material.uniforms.strength.value,visual:s.scene.getObjectByName('art-celebration')?.userData,camera:{position:s.camera.position.toArray(),target:control().target.toArray(),zoom:(s.camera as OrthographicCamera).zoom/Math.min(s.size.width/framing.width,s.size.height/framing.height)},lamps,ids,signs,plays,playedIds:[...playedIds],atmosphereIds:[...atmosphereIds],snow:s.scene.getObjectByName('falling-snow')?.userData,awake:s.scene.getObjectByName('living-art-town')?.userData,progress:document.querySelector('.progress p')?.textContent,mode:document.querySelector('.island-exploration')?.getAttribute('data-finale-mode'),tap:point('lamp-switch'),points:options.has('manual-play')?Object.fromEntries(artSecretBindings.map(b=>[b.id,point(b.id)])):undefined,render:{...s.gl.info.render,...s.gl.info.memory}}
   panel.querySelector('#art-report')!.textContent=JSON.stringify(data,null,2);return data
 }
 panel.querySelector<HTMLButtonElement>('#art-inspect')!.onclick=inspect
@@ -87,10 +97,34 @@ const capture=()=>new Promise<string>(resolve=>{
   state().invalidate()
 })
 const captureButton=document.createElement('button');captureButton.textContent='Скачать кадр сцены';captureButton.onclick=async()=>{const a=document.createElement('a');a.href=await capture();a.download=`art-scene-${document.querySelector('.island-exploration')?.getAttribute('data-finale-mode')}-${Date.now()}.png`;a.click()};panel.insertBefore(captureButton,panel.querySelector('pre'))
-Object.assign(window,{artFixture:{state,pose,point,tap,inspect,geometrySnapshot,capture,previewKey,finaleView:artFinaleView,bindings:artSecretBindings,position:artSecretPosition,
+Object.assign(window,{artFixture:{allowContext(){failContext=false},audioInfo:()=>({groups:(Howler as any)._howls.length,playing:(Howler as any)._howls.filter((h:Howl)=>h.playing()).length}),firstFrameMs:()=>firstFrameMs,state,pose,point,tap,inspect,geometrySnapshot,capture,previewKey,finaleView:artFinaleView,bindings:artSecretBindings,position:artSecretPosition,
   unmount(){const gl=state().gl;root.unmount();return gl},
   remount(){root=createRoot(document.getElementById('root')!);render()},
   motion(value:boolean){reduced=value;motion.dispatchEvent(new Event('change'))},
   hidden(value:boolean){Object.defineProperty(document,'hidden',{configurable:true,value});document.dispatchEvent(new Event('visibilitychange'))},
 }})
 if(import.meta.hot)import.meta.hot.dispose(()=>{root.unmount();panel.remove();Howl.prototype.play=play})
+
+if(options.has('soundscape-test'))void import('./soundscape-game-suite')
+
+if(options.has('safari-audio-game')){
+  const diagnostics=document.createElement('aside')
+  diagnostics.style.cssText='position:fixed;left:8px;top:8px;z-index:90;max-width:90vw;background:#102036;color:#fff;padding:8px;font:13px monospace'
+  diagnostics.innerHTML='<button id="safari-game-sample">Проверить звук в игре</button><p id="safari-game-result">Дождитесь острова, затем нажмите кнопку.</p>'
+  document.body.append(diagnostics)
+  const button=diagnostics.querySelector<HTMLButtonElement>('button')!
+  const result=diagnostics.querySelector('p')!
+  const engine=Howler as typeof Howler & {state?:string;_audioUnlocked?:boolean;_howls:Array<Howl & {_src:string;_webAudio:boolean;_playLock:boolean}>}
+  button.onclick=()=>{
+    button.disabled=true;result.textContent='Измеряем…'
+    setTimeout(()=>{
+      const groups=engine._howls
+      const playing=groups.filter(h=>h.playing()).map(h=>String(h._src).split('/').at(-1))
+      result.textContent=JSON.stringify({scene:document.querySelector<HTMLElement>('.island-exploration')?.dataset.sceneStatus,sound:document.querySelector('.sound-toggle')?.getAttribute('aria-pressed'),visibility:document.visibilityState,context:Howler.ctx?.state,engine:engine.state,unlocked:engine._audioUnlocked,codec:Howler.codecs('wav'),groups:groups.length,loaded:groups.filter(h=>h.state()==='loaded').length,playing,notLoaded:groups.filter(h=>h.state()!=='loaded').map(h=>String(h._src).split('/').at(-1))})
+      button.disabled=false
+    },2500)
+  }
+  if(import.meta.hot)import.meta.hot.dispose(()=>diagnostics.remove())
+}
+
+if(options.has('release-final-check'))void import('./release-final-check')

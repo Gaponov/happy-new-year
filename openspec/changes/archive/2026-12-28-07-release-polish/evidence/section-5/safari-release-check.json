@@ -1,0 +1,138 @@
+{
+  "device": {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.2 Safari/605.1.15",
+    "gpu": "Apple GPU",
+    "viewport": [
+      1324,
+      850
+    ],
+    "canvas": [
+      764,
+      850
+    ],
+    "dpr": 2
+  },
+  "Звук и видимый кадр": {
+    "pass": true,
+    "data": {
+      "pixels": {
+        "width": 1528,
+        "height": 1700,
+        "colored": 718738
+      },
+      "loaded": 11,
+      "playing": [
+        "snowfall-background.wav",
+        "winter-wind.wav"
+      ]
+    }
+  },
+  "Начальный активный обзор": {
+    "pass": true,
+    "data": {
+      "ms": 6573,
+      "frames": 394,
+      "fps": 59.9,
+      "p95": 17,
+      "cpu95": 5,
+      "calls": 1146,
+      "triangles": 281228,
+      "degrees": 528,
+      "dpr": 2
+    }
+  },
+  "Resize canvas и полный обзор": {
+    "pass": true,
+    "data": {
+      "initialWidth": 764,
+      "resized": {
+        "width": 1070,
+        "height": 1040,
+        "colored": 310194
+      },
+      "views": [
+        363936,
+        359183,
+        344799,
+        325295,
+        315245,
+        315809,
+        331960,
+        352525
+      ]
+    }
+  },
+  "Титры и подсказка": {
+    "pass": true,
+    "data": {
+      "hint": true
+    }
+  },
+  "Семь находок и автоматическое превращение": {
+    "pass": true,
+    "data": {
+      "progress": "7 из 7",
+      "mode": "playing"
+    }
+  },
+  "Полный финал и FPS": {
+    "pass": true,
+    "data": {
+      "ms": 13759,
+      "frames": 817,
+      "fps": 59.4,
+      "p95": 17,
+      "cpu95": 7,
+      "calls": 1867,
+      "triangles": 494592,
+      "degrees": 0,
+      "dpr": 2,
+      "mode": "festive",
+      "audioEvents": [
+        "winter-wind.wav",
+        "lamp-switch.wav",
+        "woodpile.wav",
+        "bakery-bell.wav",
+        "weathercock.wav",
+        "tree-plug.wav",
+        "mitten.wav",
+        "frozen-bell.wav",
+        "snowfall-finale.wav",
+        "winter-wind.wav",
+        "finale-chimes.wav",
+        "snowfall-background.wav"
+      ]
+    }
+  },
+  "Праздничный активный обзор": {
+    "pass": true,
+    "data": {
+      "ms": 6573,
+      "frames": 395,
+      "fps": 60.1,
+      "p95": 17,
+      "cpu95": 6,
+      "calls": 1346,
+      "triangles": 348692,
+      "degrees": 527,
+      "dpr": 2
+    }
+  },
+  "Звук, титры, повтор и пропуск": {
+    "pass": true,
+    "data": {
+      "playing": [
+        "snowfall-background.wav",
+        "winter-wind.wav"
+      ]
+    }
+  },
+  "Сохранение, восстановление, сброс": {
+    "pass": true,
+    "data": {
+      "progress": "0 из 7"
+    }
+  },
+  "errors": [],
+  "done": true
+}

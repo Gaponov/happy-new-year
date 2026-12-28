@@ -1,10 +1,11 @@
 import { sleepingTown, type Celebration } from '../../../entities/winter-town/state.ts'
 export const duration = 12_000
+const starStart = 8000, islandsEnd = 10500
 export const smooth = (value: number) => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t) }
 export function visualAt(elapsed: number, reduced = false, source = sleepingTown().source): Celebration {
   const wave = smooth((elapsed - 2800) / 2400)
   return { active: true, elapsed, reduced, source, dim: 1 - 0.65 * smooth(elapsed / 1000) * (1 - wave), wave,
-    decorations: smooth((elapsed - 5200) / 2800), star: smooth((elapsed - 8000) / 900),
+    decorations: smooth((elapsed - 5200) / 2800), star: smooth((elapsed - starStart) / 900),
     islands: smooth((elapsed - 8500) / 2000), camera: smooth(elapsed / 2800) }
 }
 export function createFinale() {
@@ -32,6 +33,13 @@ export function createFinale() {
   return {
     visual,
     getSnapshot: () => snapshot,
+    audioCue: () => {
+      const v=visual.current
+      const phase = snapshot.mode !== 'playing' || v.reduced ? 'quiet' :
+        !v.active ? 'preparing' : v.elapsed < starStart ? 'score' :
+        v.elapsed < islandsEnd ? 'chime' : 'after'
+      return {phase,elapsedMs:v.elapsed} as const
+    },
     subscribe: (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } },
     start: (minimize: boolean, origin = sleepingTown().source, delay = 0) =>
       snapshot.mode === 'exploring' && begin(minimize, origin, delay),
@@ -54,7 +62,7 @@ export function createFinale() {
       const time = elapsed - preparation
       if (time >= (reduced ? 200 : duration)) { finish(run); return }
       visual.current = reduced ? { ...visualAt(duration, true, source), dim: 0.35 + 0.65 * smooth(time / 200) } : visualAt(time, false, source)
-      const phase = reduced ? 'Город просыпается' : time < 2800 ? 'Выбираем праздничный ракурс' : time < 5200 ? 'Волна света' : time < 8000 ? 'Город наряжается' : time < 10500 ? 'К звёздам' : 'Праздничный мир'
+      const phase = reduced ? 'Город просыпается' : time < 2800 ? 'Выбираем праздничный ракурс' : time < 5200 ? 'Волна света' : time < starStart ? 'Город наряжается' : time < islandsEnd ? 'К звёздам' : 'Праздничный мир'
       if (phase !== snapshot.phase) publish({ ...snapshot, phase })
     },
     skip: finish,

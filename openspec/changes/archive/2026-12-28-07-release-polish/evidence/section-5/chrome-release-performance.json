@@ -1,0 +1,14 @@
+[
+  {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+    "canvas": [720,850],
+    "dpr": 2,
+    "firstFrameMs": 513,
+    "audioBeforeGesture": []
+  },
+  {"label":"активный начальный обзор","dpr":2,"ms":2601,"frames":310,"fps":119.2,"p50":8.3,"p95":9,"cpu50":3,"cpu95":3.2,"calls":1146,"triangles":281228,"geometries":651,"textures":7},
+  {"label":"активный праздничный обзор","dpr":2,"ms":2602,"frames":309,"fps":118.8,"p50":8.3,"p95":9.1,"cpu50":3.6,"cpu95":3.9,"calls":1346,"triangles":348692,"geometries":863,"textures":13},
+  {"label":"финал, полный интервал","dpr":2,"ms":12000,"frames":1417,"fps":118.1,"p50":8.3,"p95":9.2,"cpu50":3.5,"cpu95":4.4,"calls":1346,"triangles":348692,"geometries":863,"textures":13},
+  {"result":"PASS","progress":"7 из 7"}
+]

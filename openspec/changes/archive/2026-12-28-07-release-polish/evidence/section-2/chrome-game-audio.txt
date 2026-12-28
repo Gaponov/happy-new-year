@@ -1,0 +1,11 @@
+PASS 11/11 Howl готовы, до жеста ни одного звука
+PASS Жест разрешает ровно один фон и ветер
+PASS Новая находка, повтор, mute и unmute без позднего Foley
+PASS Скрытие и возврат останавливают и возобновляют фон
+PASS Седьмая находка, полноценный финал и один перезвон
+PASS Повтор и пропуск до кульминации, reduced без позднего события
+PASS Размонтирование освобождает все 11 Howl; восстановление festive не имеет автозвука
+PASS Недоступная дорожка не мешает ветру/Foley, отказ play не распространяется
+PASS Нет необработанных ошибок JavaScript
+События: ["snowfall-background","winter-wind","lamp-switch","snowfall-background","winter-wind","snowfall-background","winter-wind","bakery-bell","weathercock","tree-plug","mitten","frozen-bell","snowfall-finale","finale-chimes","snowfall-background","snowfall-finale","winter-wind"]
+Ошибки: []

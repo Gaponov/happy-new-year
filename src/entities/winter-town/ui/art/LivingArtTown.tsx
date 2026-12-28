@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { AmbientLight, DirectionalLight, Group } from 'three'
 import type { CelebrationSource } from '../../model/celebration'
@@ -20,6 +20,13 @@ export function LivingArtTown({active,awakened=false,startedAt=null,celebration,
   const root=useRef<Group>(null),ambient=useRef<AmbientLight>(null),moon=useRef<DirectionalLight>(null),warm=useRef<DirectionalLight>(null)
   const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [festive,setFestive]=useState(false)
+  const shadowSignature=useRef('')
+  // Направленный свет и его камера неподвижны. Обзор не меняет тени.
+  // Коммит геометрии, локальная реакция, эхо и движение финала меняют.
+  useLayoutEffect(()=>{
+    if(moon.current){moon.current.shadow.autoUpdate=false;moon.current.shadow.needsUpdate=true}
+    invalidate()
+  },[foundSecrets,festive,previewAll,active,invalidate])
   useEffect(()=>{
     const query=window.matchMedia('(prefers-reduced-motion: reduce)'),change=()=>{setReduced(query.matches);invalidate()}
     query.addEventListener('change',change);return()=>query.removeEventListener('change',change)
@@ -50,6 +57,8 @@ export function LivingArtTown({active,awakened=false,startedAt=null,celebration,
     if(ambient.current)ambient.current.intensity=.55+decorations*.22
     if(moon.current)moon.current.intensity=(2.3+decorations*.3)*(v?.dim??1)
     if(warm.current)warm.current.intensity=decorations*1.6
+    const nextShadow=JSON.stringify([lighting.decorations.current,lighting.star.current,lighting.islands.current,...secretIds.flatMap(id=>[lighting.reactions[id].current,lighting.echoes[id].current])])
+    if(moon.current&&shadowSignature.current!==nextShadow){shadowSignature.current=nextShadow;moon.current.shadow.needsUpdate=true}
     const reactionComplete=secretIds.every(id=>!has(id)||local[id].current===1)
     if(root.current)root.current.userData={awakened:has('lamp-switch'),reactionComplete,festive,levels:Object.fromEntries(secretIds.map(id=>[id,local[id].current]))}
     if(!document.hidden&&(!reactionComplete||(echo&&!reduced&&now-echo.startedAt<echoDuration)))invalidate()

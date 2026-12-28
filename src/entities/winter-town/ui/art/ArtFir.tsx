@@ -27,14 +27,23 @@ function branchGeometry(radius:number,height:number){
 function FirTier({index,open,growth}:{index:number;open:boolean;growth?:LightLevel}){
   const tier=firTiers[index],geometry=useMemo(()=>branchGeometry(tier.radius,tier.height),[tier])
   useEffect(()=>()=>geometry.dispose(),[geometry])
-  const ref=useRef<Group>(null)
+  const ref=useRef<Group>(null),branches=useRef<InstancedMesh>(null),snow=useRef<InstancedMesh>(null)
+  useLayoutEffect(()=>{
+    // Те же 8 поворотов и трансформации снежных шапок, но два draw call.
+    const rotation=new Matrix4(),snowLocal=new Matrix4().makeScale(.94,.85,.94)
+    snowLocal.setPosition(0,.13,0)
+    for(let i=0;i<8;i++){
+      rotation.makeRotationY(i*Math.PI/4)
+      branches.current?.setMatrixAt(i,rotation)
+      snow.current?.setMatrixAt(i,rotation.clone().multiply(snowLocal))
+    }
+    for(const mesh of [branches.current,snow.current])if(mesh){mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere()}
+  },[geometry])
   useFrame(()=>{if(ref.current&&growth){const spread=.92+.16*growth.current;ref.current.scale.set(spread,1,spread)}})
   const spread=open?1.08:.92
   return <group ref={ref} position={[0,tier.y,0]} rotation={[0,tier.angle,0]} scale={[spread,1,spread]} name={`fir-branches-${index}`}>
-    {Array.from({length:8},(_,i)=><group key={i} rotation={[0,i*Math.PI/4,0]}>
-      <mesh geometry={geometry} castShadow receiveShadow><meshStandardMaterial color={index%2?'#3e6669':'#345b61'} roughness={.95}/></mesh>
-      <mesh geometry={geometry} position={[0,.13,0]} scale={[.94,.85,.94]} castShadow receiveShadow><meshStandardMaterial color="#cfdfeb" roughness={.97}/></mesh>
-    </group>)}
+    <instancedMesh ref={branches} args={[geometry,undefined,8]} castShadow receiveShadow><meshStandardMaterial color={index%2?'#3e6669':'#345b61'} roughness={.95}/></instancedMesh>
+    <instancedMesh ref={snow} args={[geometry,undefined,8]} castShadow receiveShadow><meshStandardMaterial color="#cfdfeb" roughness={.97}/></instancedMesh>
   </group>
 }
 export function ArtFir({open=false,lit=false,star=false,growth,starLevel,litProgress,echo}:{litProgress?:LightLevel;echo?:LightLevel;open?:boolean;lit?:boolean;star?:boolean;growth?:LightLevel;starLevel?:LightLevel}){

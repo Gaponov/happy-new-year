@@ -1,0 +1,116 @@
+[
+  {
+    "file": "assets/index-BFzrU6eL.js",
+    "status": 200,
+    "contentType": "text/javascript",
+    "bytes": 1300432
+  },
+  {
+    "file": "assets/index-BlVO249J.css",
+    "status": 200,
+    "contentType": "text/css",
+    "bytes": 8311
+  },
+  {
+    "file": "audio/Kenney-Impact-Sounds-LICENSE.txt",
+    "status": 200,
+    "contentType": "text/plain",
+    "bytes": 608
+  },
+  {
+    "file": "audio/Kenney-LICENSE.txt",
+    "status": 200,
+    "contentType": "text/plain",
+    "bytes": 553
+  },
+  {
+    "file": "audio/Kenney-RPG-Audio-LICENSE.txt",
+    "status": 200,
+    "contentType": "text/plain",
+    "bytes": 478
+  },
+  {
+    "file": "audio/Snowfall-ATTRIBUTION.txt",
+    "status": 200,
+    "contentType": "text/plain",
+    "bytes": 517
+  },
+  {
+    "file": "audio/bakery-bell.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 153588
+  },
+  {
+    "file": "audio/finale-chimes.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 512044
+  },
+  {
+    "file": "audio/frozen-bell.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 141686
+  },
+  {
+    "file": "audio/lamp-switch.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 109390
+  },
+  {
+    "file": "audio/mitten.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 43708
+  },
+  {
+    "file": "audio/snowfall-background.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 3840044
+  },
+  {
+    "file": "audio/snowfall-finale.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 1536044
+  },
+  {
+    "file": "audio/tree-plug.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 28932
+  },
+  {
+    "file": "audio/weathercock.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 57006
+  },
+  {
+    "file": "audio/winter-wind.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 1920044
+  },
+  {
+    "file": "audio/woodpile.wav",
+    "status": 200,
+    "contentType": "audio/x-wav",
+    "bytes": 68752
+  },
+  {
+    "file": "index.html",
+    "status": 200,
+    "contentType": "text/html",
+    "bytes": 530
+  },
+  {
+    "file": "snowflake.svg",
+    "status": 200,
+    "contentType": "image/svg+xml",
+    "bytes": 237
+  }
+]

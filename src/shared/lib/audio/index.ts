@@ -44,3 +44,6 @@ export function createSwitchAudio(url:string){
   const audio=createSecretAudio({'lamp-switch':url})
   return {...audio,play:()=>audio.play('lamp-switch')}
 }
+
+export { createSoundscapeAudio } from './soundscape-player'
+export { soundscapeAudioUrls } from './soundscape-urls'

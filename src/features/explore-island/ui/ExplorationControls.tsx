@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ComponentRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type RefObject } from 'react'
 import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { OrthographicCamera, Vector2 } from 'three'
@@ -7,6 +7,7 @@ import type { SceneCameraPort } from '../../../shared/lib/scene-camera'
 import { pickDetail } from '../model/picking'
 
 export function ExplorationControls({ region, onSelect, blocked = false, festive = false, port, framing }: { region: RefObject<HTMLDivElement | null>; onSelect: (id: string) => void; blocked?: boolean; festive?: boolean; port?: RefObject<SceneCameraPort | null>; framing?: {width:number;height:number;target:[number,number,number]} }) {
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const keyboard = useRef(new KeyboardInput())
   const gesture = useRef(new TapGesture())
@@ -26,6 +27,12 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
     control.dampingFactor = 1; control.update()
     camera.position.copy(position); control.update(); control.dampingFactor = damping
   }
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => { setReduced(query.matches); stopInertia(); invalidate() }
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [invalidate])
   useLayoutEffect(() => {
     const lock = (value: boolean) => {
       stopInertia(); clearInput.current(); locked.current = value
@@ -73,7 +80,7 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
     ortho.zoom = clamp(ortho.zoom * step.zoom, baseZoom.current * minZoom, baseZoom.current * maxZoom)
     ortho.updateProjectionMatrix()
     control.update()
-    control.enableDamping = true
+    control.enableDamping = !reduced
     invalidate()
   }, -2)
 
@@ -154,5 +161,5 @@ export function ExplorationControls({ region, onSelect, blocked = false, festive
     }
   }, [camera, gl, scene, raycaster, region, onSelect, invalidate])
 
-  return <OrbitControls ref={controls} makeDefault target={framing?.target??[0, 0.65, 0]} enablePan={false} minPolarAngle={limits.minPolar} maxPolarAngle={limits.maxPolar} enableDamping dampingFactor={0.12} />
+  return <OrbitControls ref={controls} makeDefault target={framing?.target??[0, 0.65, 0]} enablePan={false} minPolarAngle={limits.minPolar} maxPolarAngle={limits.maxPolar} enableDamping={!reduced} dampingFactor={0.12} />
 }

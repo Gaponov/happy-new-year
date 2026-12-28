@@ -1,0 +1,78 @@
+{
+  "dist/index.html": {
+    "bytes": 530,
+    "gzip": 359
+  },
+  "dist/snowflake.svg": {
+    "bytes": 237,
+    "gzip": 195
+  },
+  "dist/audio/weathercock.wav": {
+    "bytes": 57006,
+    "gzip": 41021
+  },
+  "dist/audio/woodpile.wav": {
+    "bytes": 68752,
+    "gzip": 23984
+  },
+  "dist/audio/snowfall-background.wav": {
+    "bytes": 3840044,
+    "gzip": 3370266
+  },
+  "dist/audio/mitten.wav": {
+    "bytes": 43708,
+    "gzip": 35859
+  },
+  "dist/audio/Kenney-Impact-Sounds-LICENSE.txt": {
+    "bytes": 608,
+    "gzip": 345
+  },
+  "dist/audio/Kenney-LICENSE.txt": {
+    "bytes": 553,
+    "gzip": 330
+  },
+  "dist/audio/Snowfall-ATTRIBUTION.txt": {
+    "bytes": 517,
+    "gzip": 334
+  },
+  "dist/audio/lamp-switch.wav": {
+    "bytes": 109390,
+    "gzip": 9849
+  },
+  "dist/audio/Kenney-RPG-Audio-LICENSE.txt": {
+    "bytes": 478,
+    "gzip": 290
+  },
+  "dist/audio/snowfall-finale.wav": {
+    "bytes": 1536044,
+    "gzip": 1411582
+  },
+  "dist/audio/finale-chimes.wav": {
+    "bytes": 512044,
+    "gzip": 297016
+  },
+  "dist/audio/frozen-bell.wav": {
+    "bytes": 141686,
+    "gzip": 95610
+  },
+  "dist/audio/bakery-bell.wav": {
+    "bytes": 153588,
+    "gzip": 99622
+  },
+  "dist/audio/winter-wind.wav": {
+    "bytes": 1920044,
+    "gzip": 1434635
+  },
+  "dist/audio/tree-plug.wav": {
+    "bytes": 28932,
+    "gzip": 19049
+  },
+  "dist/assets/index-CwOcuDid.js": {
+    "bytes": 1296796,
+    "gzip": 351880
+  },
+  "dist/assets/index-Dg9UTX3E.css": {
+    "bytes": 7734,
+    "gzip": 2143
+  }
+}

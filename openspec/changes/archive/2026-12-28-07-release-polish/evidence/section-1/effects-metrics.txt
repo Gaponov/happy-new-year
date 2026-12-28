@@ -1,0 +1,2 @@
+winter-wind.wav seconds 15.0 gain 11.8 peak -22.61 RMS -37.97
+finale-chimes.wav seconds 4.0 gain 13.09 peak -11.0 RMS -36.17

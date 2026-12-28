@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["suite.tsx", "fixture.tsx", "finale-suite.tsx", "art-study.tsx", "art-baseline.tsx", "art-town.tsx", "art-live.tsx", "art-live-suite.tsx", "art-reactions-suite.ts", "art-hints-suite.ts", "art-game-finale-suite.ts", "art-finale-suite.tsx", "art-phases.tsx", "art-performance.tsx", "download-report.ts", "art-audio-suite.ts"]
+  "include": ["suite.tsx", "fixture.tsx", "finale-suite.tsx", "art-study.tsx", "art-baseline.tsx", "art-town.tsx", "art-live.tsx", "art-live-suite.tsx", "art-reactions-suite.ts", "art-hints-suite.ts", "art-game-finale-suite.ts", "art-finale-suite.tsx", "art-phases.tsx", "art-performance.tsx", "download-report.ts", "art-audio-suite.ts", "release-interface-suite.ts", "release-performance.ts", "safari-diagnostics.ts", "safari-audio.ts"]
 }

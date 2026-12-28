@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>07 · Звуковая атмосфера</title>
+<style>body{background:#101b2c;color:#e5eaf2;font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px}button,input{font:inherit;margin:6px}label{display:block}pre{white-space:pre-wrap}audio{display:block;width:100%;margin:12px 0}a{color:#e7cca0}</style>
+<h1>Звуковая атмосфера · монтаж и оценка</h1>
+<p>Выберите исходный MP3 Snowfall, чтобы измерить громкость записи и сформировать два фрагмента для оценки. Исходник не меняется.</p>
+<input id="file" type="file" accept="audio/*"><button id="analyze">Анализ записи</button>
+<pre id="report"></pre>
+<label>Фон: начало, с <input id="bg-start" type="number" value="8" min="0" step="0.1"> длина до замыкания, с <input id="bg-duration" type="number" value="30" min="5" step="0.1"></label>
+<label>Финал: начало, с <input id="fin-start" type="number" value="176" min="0" step="0.1"></label>
+<button id="export" disabled>Подготовить фрагменты</button>
+<section id="candidates"></section>
+<script type="module">
+const $=id=>document.getElementById(id);
+let source;
+const db=x=>+(20*Math.log10(Math.max(1e-10,x))).toFixed(2);
+function stats(channels){
+ let peak=0,sum=0,n=0;
+ for(const channel of channels)for(const x of channel){peak=Math.max(peak,Math.abs(x));sum+=x*x;n++;}
+ return {peakDbFS:db(peak),rmsDbFS:db(Math.sqrt(sum/n))};
+}
+function wav(channels,rate){
+ const n=channels[0].length, c=channels.length, buf=new ArrayBuffer(44+n*c*2), dv=new DataView(buf);
+ const txt=(o,s)=>[...s].forEach((ch,i)=>dv.setUint8(o+i,ch.charCodeAt(0)));
+ txt(0,"RIFF");dv.setUint32(4,buf.byteLength-8,true);txt(8,"WAVE");txt(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,c,true);dv.setUint32(24,rate,true);dv.setUint32(28,rate*c*2,true);dv.setUint16(32,c*2,true);dv.setUint16(34,16,true);txt(36,"data");dv.setUint32(40,n*c*2,true);
+ for(let i=0;i<n;i++)for(let j=0;j<c;j++)dv.setInt16(44+(i*c+j)*2,Math.round(Math.max(-1,Math.min(1,channels[j][i]))*32767),true);
+ return new Blob([buf],{type:"audio/wav"});
+}
+$("analyze").onclick=async()=>{
+ try {
+ const context=new OfflineAudioContext(2,1,32000);
+ const file=$("file").files[0];
+ if(!file)throw Error("Выберите исходный файл.");
+ source=await context.decodeAudioData(await file.arrayBuffer());
+ const rows=[];for(let t=0;t<source.duration;t+=8){
+ const a=Math.round(t*source.sampleRate),b=Math.min(source.length,a+8*source.sampleRate);
+ rows.push({start:t,...stats(Array.from({length:source.numberOfChannels},(_,j)=>source.getChannelData(j).subarray(a,b)))});
+ }
+ $("report").textContent=JSON.stringify({name:file.name,seconds:source.duration,rate:source.sampleRate,channels:source.numberOfChannels,rows},null,2);$("export").disabled=false;
+ }catch(e){$("report").textContent=String(e)}
+};
+function clip(start,dur,loop,target){
+ const rate=source.sampleRate, len=Math.round(dur*rate), a=Math.round(start*rate), overlap=loop?Math.round(2*rate):0;
+ if(a<0||a+len+overlap>source.length)throw Error("Фрагмент за пределами записи");
+ let channels=Array.from({length:source.numberOfChannels},(_,j)=>{
+ const s=source.getChannelData(j),out=new Float32Array(len);
+ for(let i=0;i<len;i++){
+ let x=s[a+i+overlap];
+ if(loop&&i>=len-overlap){let k=i-(len-overlap),u=k/Math.max(1,overlap-1);x=x*(1-u)+s[a+k]*u;}
+ if(!loop)x*=Math.min(1,i/(0.7*rate),(len-1-i)/(0.8*rate));
+ out[i]=x;
+ }return out;
+ });
+ const initial=stats(channels), gain=Math.min(10**((target-initial.rmsDbFS)/20),10**((-5-initial.peakDbFS)/20));
+ for(const c of channels)for(let i=0;i<c.length;i++)c[i]*=gain;
+ return {blob:wav(channels,rate),meta:{start,dur,sourceEnd:start+dur+overlap/rate,rate,loopCrossfadeSeconds:overlap/rate,gainDb:db(gain),...stats(channels)}};
+}
+$("export").onclick=()=>{
+ try{
+ const list=[["snowfall-background.wav",clip(+$("bg-start").value,+$("bg-duration").value,true,-27)],["snowfall-finale.wav",clip(+$("fin-start").value,12,false,-21)]];
+ $("candidates").replaceChildren();
+ for(const [name,res] of list){
+  const href=URL.createObjectURL(res.blob),head=document.createElement("h2"),audio=document.createElement("audio"),a=document.createElement("a"),pre=document.createElement("pre");
+  head.textContent=name;audio.controls=true;audio.src=href;audio.loop=res.meta.loopCrossfadeSeconds>0;
+  a.href=href;a.download=name;a.textContent="Сохранить "+name;pre.textContent=JSON.stringify({...res.meta,bytes:res.blob.size},null,2);
+  $("candidates").append(head,audio,a,pre);
+ }
+ }catch(e){$("report").textContent=String(e)}
+};
+</script>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>07 · Прослушивание звуков</title>
+<style>body{background:#0b1c34;color:#e5eafa;font:16px/1.6 system-ui;max-width:760px;margin:32px auto;padding:0 20px}h1,h2{font-family:Georgia,serif;font-weight:normal}button{background:#203450;color:#ffe1a0;font:inherit;border:1px solid #71849c;border-radius:6px;padding:8px 12px;margin:4px;cursor:pointer}button:focus-visible{outline:2px solid #ffe4a0;outline-offset:3px}button:disabled{opacity:.5;cursor:default}pre{white-space:pre-wrap;font-size:12px}a{color:#e7cca0}#status{color:#e7cca0}</style>
+<h1>Звуковая атмосфера зимнего города</h1>
+<p>Стенд настройки звука, не игровая версия. Включите фон, нажмите на любой отклик находки и послушайте финальное превращение.</p>
+<button id="load">Загрузить и проверить звук</button>
+<p id="status" role="status">Нажмите кнопку для проверки.</p>
+<h2>Исследование и финал</h2>
+<div id="main-buttons"><button data-mode="background" disabled>Фон + ветер</button><button data-mode="finale" disabled>Финал + перезвон</button><button data-mode="wind" disabled>Только ветер</button><button data-mode="chime" disabled>Только перезвон</button><button data-mode="stop" disabled>Остановить</button></div>
+<h2>Отклики находок</h2><div id="effects"></div>
+<details><summary>Проверка ресурсов и уровней</summary><pre id="report"></pre></details>
+<p>Музыка: <a href="https://www.scottbuckley.com.au/library/snowfall/">Snowfall — Scott Buckley</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Фрагменты смонтированы из предоставленной записи.</p>
+<script type="module">
+const $=id=>document.getElementById(id);
+const base=new URL("../../",location.href);
+const tracks={
+ background:{file:"snowfall-background.wav",gain:.75}, finale:{file:"snowfall-finale.wav",gain:.70},wind:{file:"winter-wind.wav",gain:.70},chime:{file:"finale-chimes.wav",gain:.65},
+ "lamp-switch":{file:"lamp-switch.wav",gain:.45,label:"Выключатель"},"woodpile":{file:"woodpile.wav",gain:.45,label:"Поленница"},"bakery-bell":{file:"bakery-bell.wav",gain:.45,label:"Пекарня"},"weathercock":{file:"weathercock.wav",gain:.45,label:"Флюгер"},"tree-plug":{file:"tree-plug.wav",gain:.45,label:"Ёлка"},"mitten":{file:"mitten.wav",gain:.45,label:"Варежка"},"frozen-bell":{file:"frozen-bell.wav",gain:.45,label:"Колокольчик"}
+};
+let ctx,buffers={},active=new Set(),ready=false;
+const db=x=>+(20*Math.log10(Math.max(1e-10,x))).toFixed(2);
+const peak=b=>{let p=0;for(let j=0;j<b.numberOfChannels;j++)for(const v of b.getChannelData(j))p=Math.max(p,Math.abs(v));return p};
+function stop(){for(const src of active){try{src.stop()}catch{}}active.clear();$("status").textContent="Звук остановлен.";}
+function play(id,{loop=false,delay=0,fade=0}={}){
+ const b=buffers[id],src=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+delay;
+ src.buffer=b;src.loop=loop;src.connect(g).connect(ctx.destination);g.gain.setValueAtTime(fade?0:tracks[id].gain,t);
+ if(fade)g.gain.linearRampToValueAtTime(tracks[id].gain,t+fade);
+ active.add(src);src.onended=()=>{active.delete(src);src.disconnect();g.disconnect()};src.start(t);
+}
+for(const [id,t] of Object.entries(tracks))if(t.label){const b=document.createElement("button");b.textContent=t.label;b.disabled=true;b.onclick=async()=>{if(!ready)return;await ctx.resume();play(id)};$("effects").append(b);}
+$("load").onclick=async()=>{
+ $("load").disabled=true;
+ try{
+ ctx??=new AudioContext();await ctx.resume();
+ let rows=[];for(const [id,t] of Object.entries(tracks)){
+ const r=await fetch(new URL("audio/"+t.file,base));if(!r.ok)throw Error(t.file+": "+r.status);
+ const bytes=await r.arrayBuffer(),b=await ctx.decodeAudioData(bytes);buffers[id]=b;
+ rows.push({id,file:t.file,http:r.status,seconds:+b.duration.toFixed(3),channels:b.numberOfChannels,peakDbFS:db(peak(b)),gain:t.gain,outputPeakDbFS:db(peak(b)*t.gain)});
+ }
+ let maxFoley=Math.max(...Object.keys(tracks).filter(id=>tracks[id].label).map(id=>peak(buffers[id])*tracks[id].gain));
+ let bg=peak(buffers.background)*tracks.background.gain,wind=peak(buffers.wind)*tracks.wind.gain,fin=peak(buffers.finale)*tracks.finale.gain,bell=peak(buffers.chime)*tracks.chime.gain;
+ $("report").textContent=JSON.stringify({result:"11/11 decoded",rows,conservativePeakBound:{exploration:db(bg+wind+maxFoley),finale:db(fin+wind+bell+maxFoley),note:"Одна находка, музыкальные дорожки не суммируются; crossfade с взаимодополняющими весами. Не гарантия для произвольно многих одновременных Foley."}},null,2);
+ ready=true;document.querySelectorAll("button:not(#load)").forEach(b=>b.disabled=false);$("status").textContent="11/11 ресурсов загружены и декодированы. Можно слушать.";
+ }catch(e){$("report").textContent=String(e);$("status").textContent="Ошибка загрузки: "+e;$("load").disabled=false;}
+};
+$("main-buttons").onclick=async e=>{
+ const mode=e.target.dataset.mode;if(!mode||!ready)return;await ctx.resume();stop();
+ if(mode==="background"){play("background",{loop:true,fade:1});play("wind",{loop:true,fade:1});$("status").textContent="Исследование: музыка и ветер. Попробуйте отклики."}
+ if(mode==="finale"){play("finale");play("wind",{loop:true,fade:.5});play("chime",{delay:8});$("status").textContent="12 секунд финальной музыки, перезвон на 8-й секунде. Ветер продолжает звучать."}
+ if(mode==="wind"){play("wind",{loop:true,fade:.5});$("status").textContent="Только ветер."}
+ if(mode==="chime"){play("chime");$("status").textContent="Только перезвон."}
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+window.addEventListener("pagehide",stop);
+</script>
+</html>
