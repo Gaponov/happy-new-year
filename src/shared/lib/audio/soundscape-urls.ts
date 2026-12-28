@@ -1,6 +1,6 @@
 export const soundscapeTracks = {
   background: {file:'snowfall-background.wav',volume:.75,loop:true},
-  finale: {file:'snowfall-finale.wav',volume:.70,loop:false},
+  finale: {file:'snowfall-finale.wav',volume:.70,loop:true},
   wind: {file:'winter-wind.wav',volume:.70,loop:true},
   chime: {file:'finale-chimes.wav',volume:.65,loop:false},
 } as const

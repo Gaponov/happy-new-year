@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { AmbientLight, DirectionalLight, Group } from 'three'
+import { AdditiveBlending, AmbientLight, DirectionalLight, Group } from 'three'
 import type { CelebrationSource } from '../../model/celebration'
 import type { SecretId } from '../../model/layout'
 import { artSecretPosition } from '../../model/art-layout'
@@ -9,6 +9,37 @@ import { secretIds } from '../../../../shared/config/secrets/index.ts'
 import { ArtCelebration } from './ArtCelebration'
 import { ArtTown } from './ArtTown'
 import { WinterAtmosphere } from './WinterAtmosphere'
+
+// Камерно-ориентированный ореол: свет постепенно растворяется на краях,
+// не рисует поверхность сферы и не перекрывает геометрию тайника.
+const selectionVertex = `varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec4 center = modelViewMatrix * vec4(0., 0., 0., 1.);
+  center.xy += position.xy;
+  gl_Position = projectionMatrix * center;
+}`
+const selectionFragment = `varying vec2 vUv;
+uniform float strength;
+void main() {
+  float radius = length(vUv - .5) * 2.;
+  float glow = pow(max(0., 1. - radius * radius), 3.);
+  gl_FragColor = vec4(1., .72, .36, glow * strength);
+}`
+function SelectionGlow({id,reduced}:{id:SecretId;reduced:boolean}){
+  const started=useRef(performance.now())
+  const uniforms=useMemo(()=>({strength:{value:.48}}),[])
+  const {invalidate}=useThree()
+  useFrame(()=>{
+    const elapsed=performance.now()-started.current
+    uniforms.strength.value=.48*(reduced?1:1-Math.max(0,Math.min(1,(elapsed-120)/720)))
+    if(!reduced&&elapsed<840&&!document.hidden)invalidate()
+  })
+  return <mesh name="selection-feedback" position={artSecretPosition(id)} userData={{pickThrough:true}} raycast={()=>{}}>
+    <planeGeometry args={[.92,.92]}/>
+    <shaderMaterial vertexShader={selectionVertex} fragmentShader={selectionFragment} uniforms={uniforms} transparent depthWrite={false} blending={AdditiveBlending}/>
+  </mesh>
+}
 
 export type TownViewProps={active:SecretId|null;awakened?:boolean;startedAt?:number|null;celebration?:CelebrationSource;foundSecrets?:readonly SecretId[];startedAtBySecret?:ReactionStarts;previewAll?:boolean;echo?:ReactionEcho|null}
 export function LivingArtTown({active,awakened=false,startedAt=null,celebration,foundSecrets,startedAtBySecret,previewAll=foundSecrets===undefined,echo}:TownViewProps){
@@ -71,8 +102,6 @@ export function LivingArtTown({active,awakened=false,startedAt=null,celebration,
     <ArtTown festive={festive} islands={festive} lighting={lighting} foundSecrets={found} previewAll={previewAll}/>
     <WinterAtmosphere celebration={celebration}/>
     <ArtCelebration source={celebration}/>
-    {active&&<mesh name="selection-feedback" position={artSecretPosition(active)} userData={{pickThrough:true}} raycast={()=>{}}>
-      <sphereGeometry args={[.21,16,12]}/><meshBasicMaterial color="#ffd896" transparent opacity={.3} wireframe depthWrite={false}/>
-    </mesh>}
+    {active&&<SelectionGlow key={`${active}:${echo?.id===active?echo.startedAt:''}`} id={active} reduced={reduced}/>}
   </group>
 }

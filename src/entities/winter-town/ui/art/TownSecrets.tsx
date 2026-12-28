@@ -31,7 +31,8 @@ export function BakeryBell({echo}:{echo?:LightLevel}={}) {
   const ring=useRef<Group>(null)
   useFrame(()=>{if(ring.current&&echo)ring.current.rotation.z=.32*echo.current})
   return <group name="art-bakery-bell" userData={{secretId:'bakery-bell'}}>
-    <Beam from={[.15, .12, 0]} to={[0, .24, 0]} width={.045} color="#574f5b" />
+    <SoftBox at={[.26, .12, 0]} size={[.045, .18, .12]} color="#574f5b" radius={.018} />
+    <Beam from={[.26, .12, 0]} to={[0, .24, 0]} width={.045} color="#574f5b" />
     <Beam from={[0, .24, 0]} to={[0, .15, 0]} width={.018} color="#b49b74" />
     <group ref={ring} position={[0,.15,0]}><group position={[0,-.15,0]}><Bell /></group></group>
   </group>
@@ -39,7 +40,7 @@ export function BakeryBell({echo}:{echo?:LightLevel}={}) {
 export function BakerySideDoor() {
   return <group position={[-1.28, .34, .05]} rotation={[0, -Math.PI / 2, 0]}>
     <SoftBox at={[0, .52, 0]} size={[.62, 1.04, .1]} color="#604653" />
-    <SoftBox at={[0, 1.07, .03]} size={[.8, .12, .3]} color="#d7e3ed" />
+    <group name="bakery-door-canopy"><SoftBox at={[0, 1.07, .03]} size={[.8, .12, .3]} color="#d7e3ed" /></group>
     <mesh position={[.18, .5, .08]}><sphereGeometry args={[.025, 10, 8]} /><meshStandardMaterial color="#c4a06a" metalness={.6} roughness={.4} /></mesh>
     <SoftBox at={[0, .025, .25]} size={[.85, .12, .56]} color="#93949e" />
   </group>

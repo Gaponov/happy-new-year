@@ -25,7 +25,8 @@ export function createSoundscapeModel() {
     update(state: SoundscapeState): SoundscapeIntent {
       const audible = state.enabled && state.unlocked && state.visible && state.sceneReady
       const wasAudible = !!previous && previous.enabled && previous.unlocked && previous.visible && previous.sceneReady
-      const finale = state.mode === 'playing' && ['score', 'chime', 'after'].includes(state.phase)
+      const duringFinale = state.mode === 'playing' && ['score', 'chime', 'after'].includes(state.phase)
+      const finale = duringFinale || state.mode === 'festive'
       const sameRun = previous?.run === state.run
       // Событие существует только в момент входа в фазу. Если звук недоступен,
       // этот запуск всё равно считается обработанным — догоняющего звонка нет.
@@ -43,7 +44,8 @@ export function createSoundscapeModel() {
         audible,
         pause: state.enabled && state.unlocked && state.sceneReady && !state.visible,
         music: finale ? 'finale' : 'background',
-        offsetSeconds: finale ? Math.max(0, state.elapsedMs / 1000) : 0,
+        // В праздничном мире не привязываем музыку к остановившимся часам анимации.
+        offsetSeconds: duringFinale ? Math.max(0, state.elapsedMs / 1000) : 0,
         chime,
         clearEvents,
       }

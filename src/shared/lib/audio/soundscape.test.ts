@@ -23,7 +23,7 @@ test('подготовка сохраняет фон, финальный фра�
  assert.equal(m.update(playing('chime',8010)).chime,true)
  assert.equal(m.update(playing('chime',8020)).chime,false)
  assert.equal(m.update(playing('after',10500)).chime,false)
- const done=m.update({...initial,mode:'festive',run:1});assert.equal(done.music,'background');assert.equal(done.clearEvents,true)
+ const done=m.update({...initial,mode:'festive',run:1});assert.equal(done.music,'finale');assert.equal(done.offsetSeconds,0);assert.equal(done.clearEvents,true)
 })
 test('пропуск, reduced и восстановление не догоняют перезвон; повтор — новый run',()=>{
  const m=createSoundscapeModel()
@@ -50,4 +50,15 @@ test('пауза и снятие mute до фазы разрешают новы�
  m.update(playing('score',3000))
  assert.equal(m.update(playing('chime',8000)).chime,true)
  assert.equal(m.update({...initial,run:2}).clearEvents,true)
+})
+
+test('праздничная музыка продолжается после финала, при восстановлении и до нового прохождения',()=>{
+ const m=createSoundscapeModel();m.update(playing('after',11000))
+ const festive:SoundscapeState={...initial,mode:'festive',run:1,elapsedMs:12000}
+ for(const state of [festive,{...festive,visible:false},{...festive,enabled:false},festive]){
+  const intent=m.update(state);assert.equal(intent.music,'finale');assert.equal(intent.offsetSeconds,0);assert.equal(intent.chime,false)
+ }
+ assert.equal(createSoundscapeModel().update(festive).music,'finale')
+ assert.equal(m.update({...initial,run:2}).music,'background')
+ assert.equal(m.update(playing('score',0,3)).offsetSeconds,0)
 })

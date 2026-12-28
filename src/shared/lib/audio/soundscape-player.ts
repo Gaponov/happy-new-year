@@ -70,10 +70,9 @@ export function createSoundscapeAudio({tracks,effects,readState}:Options) {
     try {
       const current=readState()
       if(current.sceneReady && current.enabled && !registered) preload()
-      // При новом run предыдущий фрагмент не может продолжаться, даже если
-      // пользователь тут же повторил финал во время fade-out.
-      if(previousState && ((current.mode==='playing' && previousState.run!==current.run) ||
-        (previousState.mode==='playing' && current.mode!=='playing'))) {
+      // Новый запуск финала начинается с музыкальной фразы заново;
+      // при завершении текущего запуска та же дорожка продолжается без остановки.
+      if(previousState && current.mode==='playing' && previousState.run!==current.run) {
         const g=get('finale')
         if(g)stop(g)
       }
@@ -85,7 +84,7 @@ export function createSoundscapeAudio({tracks,effects,readState}:Options) {
         return
       }
       // Если финальный файл ещё не готов, не прерываем доступный фон.
-      const finale=intent.music==='finale'&&intent.offsetSeconds<12&&ready(get('finale'))
+      const finale=intent.music==='finale'&&ready(get('finale'))
       const desired=finale?'finale':'background'
       const other=desired==='finale'?'background':'finale'
       const old=get(other)

@@ -199,8 +199,8 @@ export function IslandScene({town:TownView=LivingArtTown,framing=artFraming,fina
       </Canvas></SceneBoundary>}
     </div>
       {mode === 'festive' && <div ref={greeting} tabIndex={-1} className="finale-greeting" role="region" aria-label="Новогоднее поздравление">
-        <p>Даже маленький огонёк способен разбудить целый мир.</p>
-        <p>Пусть в новом году будет больше тепла, смелых идей и людей, с которыми можно создавать удивительное.</p>
+        <p>Даже маленький огонёк способен разбудить целый мир!</p>
+        <p>Пусть в новом году будет больше тепла, смелых идей и людей, с которыми можно создавать удивительное!</p>
         <h2>С Новым годом, Frontend Universe!</h2>
       </div>}
     </div>

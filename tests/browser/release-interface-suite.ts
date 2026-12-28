@@ -44,6 +44,7 @@ async function credits(){
 }
 async function keyCamera(){
   const area=q('.scene');area.focus();const before=f().inspect().camera
+  assert(child.getComputedStyle(area).outlineStyle==='none','Рамка вокруг сцены при фокусе')
   for(const key of ['ArrowRight','+']){
     area.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))
     await wait(250);child.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}))
@@ -51,6 +52,10 @@ async function keyCamera(){
   }
   const after=f().inspect().camera
   assert(Math.abs(before.position[0]-after.position[0])>.01&&after.zoom>before.zoom,'Клавиатурная камера')
+  assert(child.getComputedStyle(area).outlineStyle==='none','Рамка при клавиатурном управлении')
+  assert(child.getComputedStyle(q('.keyboard-focus-hint')).display!=='none','Не видна подсказка клавиатурного фокуса')
+  area.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'mouse'}));await wait()
+  assert(child.getComputedStyle(q('.keyboard-focus-hint')).display==='none','Подсказка остаётся при мыши')
 }
 async function touch(){
   const canvas=s().gl.domElement as HTMLCanvasElement

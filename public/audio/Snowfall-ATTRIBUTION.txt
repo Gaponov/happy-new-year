@@ -5,5 +5,5 @@ https://creativecommons.org/licenses/by/4.0/
 
 Edited from the user-provided original by the Happy New Year project:
 snowfall-background.wav — excerpt, 2 s loop crossfade, level adjustment, resampling, PCM16 export.
-snowfall-finale.wav — excerpt, fade-in/out, level adjustment, resampling, PCM16 export.
+snowfall-finale.wav — extended excerpt (48 s), 2 s loop crossfade, level adjustment, resampling, PCM16 export.
 No endorsement by the original author is implied.
